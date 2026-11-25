@@ -18,6 +18,19 @@ app.get("/api/transactions", (req, res) => {
 app.post("/api/transactions", (req, res) => {
   const { type, amount, category, date, description } = req.body ?? {};
 
+  if (type !== "income" && type !== "expense") {
+    return res.status(400).json({ message: "Type must be income or expense" });
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return res.status(400).json({ message: "Amount must be a number more than 0" });
+  }
+  if (typeof category !== "string" || category.trim() === "") {
+    return res.status(400).json({ message: "Category is required" });
+  }
+  if (typeof date !== "string" || isNaN(Date.parse(date))) {
+    return res.status(400).json({ message: "Valid date is required" });
+  }
+
   const transaction = { id: nextId, type, amount, category, date, description };
   nextId++;
   transactions.push(transaction);
