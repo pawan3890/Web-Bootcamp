@@ -15,6 +15,10 @@ app.post("/api/test", (req, res) => {
   res.status(201).json({ received: req.body });
 });
 
+app.put("/api/test/:id", (req, res) => {
+  res.json({ updatedId: req.params.id, received: req.body });
+});
+
 app.listen(3000, (err) => {
   if (err) throw err;
   console.log("Server running on http://localhost:3000");
