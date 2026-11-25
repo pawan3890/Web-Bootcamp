@@ -1,0 +1,12 @@
+import express from "express";
+
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Expense Tracker server is running");
+});
+
+app.listen(3000, (err) => {
+  if (err) throw err;
+  console.log("Server running on http://localhost:3000");
+});
