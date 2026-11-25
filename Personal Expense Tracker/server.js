@@ -23,6 +23,10 @@ app.delete("/api/test/:id", (req, res) => {
   res.status(204).end();
 });
 
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found" });
+});
+
 app.listen(3000, (err) => {
   if (err) throw err;
   console.log("Server running on http://localhost:3000");
