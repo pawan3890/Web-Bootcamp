@@ -5,6 +5,7 @@ app.use(express.json());
 
 // temporary, will move to MongoDB
 const transactions = [];
+let nextId = 1;
 
 app.get("/", (req, res) => {
   res.send("Expense Tracker server is running");
@@ -12,6 +13,16 @@ app.get("/", (req, res) => {
 
 app.get("/api/transactions", (req, res) => {
   res.json(transactions);
+});
+
+app.post("/api/transactions", (req, res) => {
+  const { type, amount, category, date, description } = req.body ?? {};
+
+  const transaction = { id: nextId, type, amount, category, date, description };
+  nextId++;
+  transactions.push(transaction);
+
+  res.status(201).json(transaction);
 });
 
 app.use((req, res) => {
