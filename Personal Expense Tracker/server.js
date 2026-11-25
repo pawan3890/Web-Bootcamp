@@ -3,8 +3,15 @@ import express from "express";
 const app = express();
 app.use(express.json());
 
+// temporary, will move to MongoDB
+const transactions = [];
+
 app.get("/", (req, res) => {
   res.send("Expense Tracker server is running");
+});
+
+app.get("/api/transactions", (req, res) => {
+  res.json(transactions);
 });
 
 app.use((req, res) => {
