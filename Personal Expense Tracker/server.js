@@ -1,4 +1,6 @@
+import "dotenv/config";
 import express from "express";
+import mongoose from "mongoose";
 
 const app = express();
 app.use(express.json());
@@ -47,6 +49,14 @@ app.use((err, req, res, next) => {
   if (status >= 500) console.error(err);
   res.status(status).json({ message: status < 500 ? err.message : "Something went wrong" });
 });
+
+try {
+  await mongoose.connect(process.env.MONGODB_CONNECTION_STRING);
+  console.log("Connected to MongoDB");
+} catch (err) {
+  console.error("Could not connect to MongoDB:", err.message);
+  process.exit(1);
+}
 
 app.listen(3000, (err) => {
   if (err) throw err;
