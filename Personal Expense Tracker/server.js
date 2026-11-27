@@ -50,6 +50,11 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message: status < 500 ? err.message : "Something went wrong" });
 });
 
+if (!process.env.MONGODB_CONNECTION_STRING) {
+  console.error("MONGODB_CONNECTION_STRING is missing in .env");
+  process.exit(1);
+}
+
 try {
   await mongoose.connect(process.env.MONGODB_CONNECTION_STRING);
   console.log("Connected to MongoDB");
