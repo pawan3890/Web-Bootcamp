@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import mongoose from "mongoose";
+import authRoutes from "./routes/auth.js";
 
 const app = express();
 app.use(express.json());
@@ -39,6 +40,8 @@ app.post("/api/transactions", (req, res) => {
 
   res.status(201).json(transaction);
 });
+
+app.use("/api/auth", authRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
