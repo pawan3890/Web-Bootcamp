@@ -24,4 +24,20 @@ router.post("/register", async (req, res) => {
   res.status(201).json({ id: user._id, name: user.name, email: user.email });
 });
 
+router.post("/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  // same message for both cases, so nobody can find out which emails are registered
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ message: "Wrong email or password" });
+  }
+
+  res.json({ id: user._id, name: user.name, email: user.email });
+});
+
 export default router;
