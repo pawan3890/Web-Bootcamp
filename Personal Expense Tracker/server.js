@@ -61,6 +61,11 @@ if (!process.env.MONGODB_CONNECTION_STRING) {
   process.exit(1);
 }
 
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is missing in .env");
+  process.exit(1);
+}
+
 try {
   await mongoose.connect(process.env.MONGODB_CONNECTION_STRING);
   console.log("Connected to MongoDB");
