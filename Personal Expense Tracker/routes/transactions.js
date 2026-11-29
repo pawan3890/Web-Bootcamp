@@ -1,18 +1,18 @@
 import { Router } from "express";
+import Transaction from "../models/Transaction.js";
 import auth from "../middleware/auth.js";
 
 const router = Router();
 router.use(auth);
 
-// temporary, will move to MongoDB
+// temporary: the list still comes from here until it moves to MongoDB too
 const transactions = [];
-let nextId = 1;
 
 router.get("/", (req, res) => {
   res.json(transactions);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { type, amount, category, date, description } = req.body ?? {};
 
   if (type !== "income" && type !== "expense") {
@@ -28,9 +28,7 @@ router.post("/", (req, res) => {
     return res.status(400).json({ message: "Valid date is required" });
   }
 
-  const transaction = { id: nextId, type, amount, category, date, description };
-  nextId++;
-  transactions.push(transaction);
+  const transaction = await Transaction.create({ user: req.userId, type, amount, category, date, description });
 
   res.status(201).json(transaction);
 });
