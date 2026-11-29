@@ -9,7 +9,7 @@ router.use(auth);
 const transactions = [];
 
 router.get("/", async (req, res) => {
-  const transactions = await Transaction.find({ user: req.userId });
+  const transactions = await Transaction.find({ user: req.userId }).sort({ date: -1, createdAt: -1 });
   res.json(transactions);
 });
 
