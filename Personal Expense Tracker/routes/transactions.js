@@ -8,7 +8,8 @@ router.use(auth);
 // temporary: the list still comes from here until it moves to MongoDB too
 const transactions = [];
 
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
+  const transactions = await Transaction.find({ user: req.userId });
   res.json(transactions);
 });
 
