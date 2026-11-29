@@ -5,9 +5,6 @@ import auth from "../middleware/auth.js";
 const router = Router();
 router.use(auth);
 
-// temporary: the list still comes from here until it moves to MongoDB too
-const transactions = [];
-
 router.get("/", async (req, res) => {
   const transactions = await Transaction.find({ user: req.userId }).sort({ date: -1, createdAt: -1 });
   res.json(transactions);
