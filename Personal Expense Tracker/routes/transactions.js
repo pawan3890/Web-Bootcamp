@@ -1,6 +1,8 @@
 import { Router } from "express";
+import auth from "../middleware/auth.js";
 
 const router = Router();
+router.use(auth);
 
 // temporary, will move to MongoDB
 const transactions = [];
