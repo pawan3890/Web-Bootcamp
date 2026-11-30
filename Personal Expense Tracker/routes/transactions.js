@@ -39,4 +39,25 @@ router.post("/", async (req, res) => {
   res.status(201).json(transaction);
 });
 
+router.put("/:id", async (req, res) => {
+  const { type, amount, category, date, description } = req.body ?? {};
+
+  const error = checkTransaction(req.body ?? {});
+  if (error) {
+    return res.status(400).json({ message: error });
+  }
+
+  // only find it if it belongs to the logged-in user
+  const transaction = await Transaction.findOneAndUpdate(
+    { _id: req.params.id, user: req.userId },
+    { type, amount, category, date, description },
+    { returnDocument: "after", runValidators: true }
+  );
+  if (!transaction) {
+    return res.status(404).json({ message: "Transaction not found" });
+  }
+
+  res.json(transaction);
+});
+
 export default router;
