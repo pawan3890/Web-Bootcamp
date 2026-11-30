@@ -60,4 +60,13 @@ router.put("/:id", async (req, res) => {
   res.json(transaction);
 });
 
+router.delete("/:id", async (req, res) => {
+  const result = await Transaction.deleteOne({ _id: req.params.id, user: req.userId });
+  if (result.deletedCount === 0) {
+    return res.status(404).json({ message: "Transaction not found" });
+  }
+
+  res.status(204).end();
+});
+
 export default router;
