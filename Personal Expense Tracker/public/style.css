@@ -55,3 +55,14 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
   .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
   .account { grid-column: 1 / -1; }
 }
+
+/* summary: three figures parted by hairlines */
+.summary { display: grid; gap: var(--space-sm); }
+.figures { display: grid; margin: 0; }
+.figures div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.figures div:first-child { padding-top: 0; border-top: 0; }
+.figures div:last-child { padding-bottom: 0; }
+.figures dt { color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; }
+.figures dd { margin: 0; font-family: var(--font-outlier); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.figures div:last-child dt { color: var(--color-ink); }
+.figures div:last-child dd { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
