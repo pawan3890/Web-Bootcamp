@@ -201,8 +201,13 @@ function renderSpending() {
   for (const t of transactions) {
     if (t.type === "expense" && inChosenMonth(t)) totals.set(t.category, (totals.get(t.category) ?? 0) + t.amount);
   }
-  const rows = [...totals].sort((a, b) => b[1] - a[1]);
-  const biggest = rows.length ? rows[0][1] : 0;
+  let rows = [...totals].sort((a, b) => b[1] - a[1]);
+  // more than six bars stop being easy to compare: keep the top five, add up the rest
+  if (rows.length > 6) {
+    const rest = rows.slice(5).reduce((sum, [, amount]) => sum + amount, 0);
+    rows = [...rows.slice(0, 5), ["Other categories", rest]];
+  }
+  const biggest = Math.max(0, ...rows.map(([, amount]) => amount));
   const spent = rows.reduce((sum, [, amount]) => sum + amount, 0);
 
   $("spending-list").replaceChildren(...rows.map(([category, amount]) => {
