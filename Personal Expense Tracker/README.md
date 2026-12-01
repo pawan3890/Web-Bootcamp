@@ -62,3 +62,34 @@ middleware/auth.js    checks the login token on protected routes
 public/               the frontend: index.html, app.js, styles
 postman/              Postman collection with tests for every endpoint
 ```
+
+## API
+
+Send JSON with the header `Content-Type: application/json`. Routes marked **login** need the header `Authorization: Bearer <token>` from the login answer.
+
+| Method | Endpoint | Login | Body | Answer |
+| --- | --- | --- | --- | --- |
+| POST | `/api/auth/register` | | `name`, `email`, `password` (8 to 72 characters) | 201 with the new user |
+| POST | `/api/auth/login` | | `email`, `password` | 200 with `token` and `user` |
+| GET | `/api/auth/me` | login | | 200 with the logged in user |
+| GET | `/api/transactions` | login | | 200 with your transactions, newest first |
+| POST | `/api/transactions` | login | `type` (`income` or `expense`), `amount`, `category`, `date`, `description` (optional) | 201 with the saved transaction |
+| PUT | `/api/transactions/:id` | login | same as adding | 200 with the updated transaction |
+| DELETE | `/api/transactions/:id` | login | | 204 |
+
+Errors come back as `{ "message": "..." }`:
+
+| Code | When |
+| --- | --- |
+| 400 | Missing or wrong data, or a bad id |
+| 401 | Not logged in, wrong password, or the token has expired (after 1 hour) |
+| 404 | The transaction does not exist or belongs to someone else |
+| 409 | The email is already registered |
+
+## Test the API with Postman
+
+1. Start the server with `npm run dev`.
+2. In Postman, click **Import** and choose `postman/expense-tracker.postman_collection.json`.
+3. Open the collection's **...** menu, choose **Run collection**, then **Run**.
+
+It runs 23 requests with 40 checks, including the error cases and a second user who must not see or change the first user's transactions. Each run adds two test users whose emails end in `@example.com`.
