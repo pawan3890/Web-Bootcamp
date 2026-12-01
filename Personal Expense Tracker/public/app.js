@@ -313,6 +313,7 @@ function saveFiltersToAddress() {
   if (filters.type) params.set("type", filters.type);
   if (filters.category) params.set("category", filters.category);
   if (filters.month) params.set("month", filters.month);
+  if (filters.search.trim()) params.set("q", filters.search.trim());
   const query = params.toString();
   history.replaceState(null, "", query ? "?" + query : location.pathname);
 }
@@ -366,11 +367,13 @@ $("logout").addEventListener("click", async () => {
 
 setToday();
 
-// read filters from the address, e.g. ?type=expense&category=Food&month=2026-11
+// read filters from the address, e.g. ?type=expense&category=Food&month=2026-11&q=momo
 const params = new URLSearchParams(location.search);
 if (["income", "expense"].includes(params.get("type"))) filters.type = params.get("type");
 filters.category = params.get("category") ?? "";
 if (/^\d{4}-\d{2}$/.test(params.get("month"))) filters.month = params.get("month");
+filters.search = params.get("q") ?? "";
+$("filter-search").value = filters.search;
 $("filter-" + (filters.type || "all")).checked = true;
 
 function showAuth() {
