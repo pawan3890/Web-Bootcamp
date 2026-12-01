@@ -245,6 +245,7 @@ function renderTrend() {
   const box = $("trend-chart");
   const days = dailyBalances();
   $("trend-status").textContent = days.length ? "" : filters.month ? "No transactions in this month yet." : "No transactions yet.";
+  $("trend-caption").textContent = "";
   if (days.length === 0) return box.replaceChildren();
 
   const width = box.clientWidth || 600;
@@ -325,7 +326,33 @@ function renderTrend() {
     }
   });
 
-  box.replaceChildren(svg, tip);
+  // say it in words: where it ended, its highest and its lowest day
+  const money = (v) => (v < 0 ? "−" : "") + formatMoney(Math.abs(v));
+  const top = days.reduce((a, b) => (b.balance > a.balance ? b : a));
+  const bottom = days.reduce((a, b) => (b.balance < a.balance ? b : a));
+  const ended = `Ended at ${money(values.at(-1))}.`;
+  $("trend-caption").textContent = top.balance === bottom.balance ? ended : `${ended} Highest ${money(top.balance)} on ${shortDate(top.ms)}, lowest ${money(bottom.balance)} on ${shortDate(bottom.ms)}.`;
+
+  // the days the balance changed, as a table that screen readers read instead of the picture
+  const table = document.createElement("table");
+  table.className = "visually-hidden";
+  const head = table.createTHead().insertRow();
+  for (const text of ["Date", "Balance"]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = text;
+    head.append(th);
+  }
+  const body = table.createTBody();
+  days.forEach((d, i) => {
+    if (i > 0 && d.balance === days[i - 1].balance) return;
+    const row = body.insertRow();
+    row.insertCell().textContent = formatDate(new Date(d.ms).toISOString());
+    row.insertCell().textContent = money(d.balance);
+  });
+  svg.setAttribute("aria-label", "Balance over time, shown as a table below");
+
+  box.replaceChildren(svg, tip, table);
 }
 
 // redraw at the new width when the window or the column changes size
