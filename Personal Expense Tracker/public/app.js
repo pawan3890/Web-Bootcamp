@@ -31,7 +31,7 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "
 let transactions = [];
 let pendingDelete = null;
 let editingId = null;
-const filters = { type: "", category: "", month: "" };
+const filters = { type: "", category: "", month: "", search: "" };
 
 function showFormMessage(form, text, isError = false) {
   const line = form.querySelector(".form-message");
@@ -108,8 +108,14 @@ function updateMonthOptions() {
 }
 
 // the list shows only what matches the filters; the summary follows only the month
+// search ignores capital letters and extra spaces
+function matchesSearch(t) {
+  const words = filters.search.trim().toLowerCase();
+  return !words || t.category.toLowerCase().includes(words) || (t.description ?? "").toLowerCase().includes(words);
+}
+
 function visibleTransactions() {
-  return transactions.filter((t) => inChosenMonth(t) && (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
+  return transactions.filter((t) => inChosenMonth(t) && (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category) && matchesSearch(t));
 }
 
 // the category list is built from the categories you have used
@@ -310,11 +316,18 @@ function clearFilters() {
   filters.type = "";
   filters.category = "";
   filters.month = "";
+  filters.search = "";
   $("filter-all").checked = true;
+  $("filter-search").value = "";
   renderTransactions();
 }
 
 $("clear-filters").addEventListener("click", clearFilters);
+
+$("filter-search").addEventListener("input", (e) => {
+  filters.search = e.target.value;
+  renderTransactions();
+});
 
 $("filter-month").addEventListener("change", (e) => {
   filters.month = e.target.value;
