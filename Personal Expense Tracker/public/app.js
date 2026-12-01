@@ -169,7 +169,12 @@ function renderTransactions() {
   if (transactions.length === 0) {
     showListStatus("No transactions yet. Add your first one to see your balance.");
   } else {
-    showListStatus(rows.length === 0 ? "No transactions match these filters." : "");
+    const filtering = filters.type || filters.category || filters.month || filters.search.trim();
+    if (rows.length === 0) {
+      showListStatus("No transactions match these filters.");
+    } else {
+      showListStatus(filtering ? `Showing ${rows.length} of ${transactions.length} transactions.` : "");
+    }
   }
   $("clear-filters").hidden = !(transactions.length > 0 && rows.length === 0);
   saveFiltersToAddress();
