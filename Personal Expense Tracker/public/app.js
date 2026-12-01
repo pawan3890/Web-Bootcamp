@@ -203,6 +203,7 @@ function renderSpending() {
   }
   const rows = [...totals].sort((a, b) => b[1] - a[1]);
   const biggest = rows.length ? rows[0][1] : 0;
+  const spent = rows.reduce((sum, [, amount]) => sum + amount, 0);
 
   $("spending-list").replaceChildren(...rows.map(([category, amount]) => {
     const item = document.createElement("li");
@@ -212,6 +213,11 @@ function renderSpending() {
     const value = document.createElement("span");
     value.className = "spending-amount num";
     value.textContent = formatMoney(amount);
+    const share = document.createElement("span");
+    share.className = "spending-share";
+    const percent = (amount / spent) * 100;
+    share.textContent = percent < 1 ? "under 1%" : Math.round(percent) + "%";
+    value.append(" ", share);
     const bar = document.createElement("span");
     bar.className = "spending-bar";
     bar.setAttribute("aria-hidden", "true");

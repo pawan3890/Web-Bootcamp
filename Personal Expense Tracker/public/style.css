@@ -79,6 +79,7 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .spending-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-2xs) var(--space-sm); }
 .spending-name { min-width: 0; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-sm); }
 .spending-amount { color: var(--color-ink); font-size: var(--text-sm); }
+.spending-share { color: var(--color-muted); }
 .spending-bar { grid-column: 1 / -1; display: block; width: calc(var(--share) * 100%); min-width: 2px; height: 8px; border-radius: 0 2px 2px 0; background: var(--color-accent-2); }
 
 /* the ledger */
