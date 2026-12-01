@@ -109,6 +109,16 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .trend-line.trend-balance { stroke: var(--series-1); }
 .trend-dot { fill: var(--series-1); stroke: var(--color-cotton); stroke-width: 2; }
 
+.trend-guide { stroke: var(--color-rule-2); stroke-width: 1; }
+.trend-marker { stroke: var(--color-cotton); stroke-width: 2; }
+.trend-marker.trend-income { fill: var(--series-2); }
+.trend-marker.trend-expense { fill: var(--series-3); }
+.trend-marker.trend-balance { fill: var(--series-1); }
+.trend-chart svg:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.trend-tip { position: absolute; top: var(--space-xs); display: grid; gap: var(--space-3xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-input); background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock-lift); font-size: var(--text-sm); white-space: nowrap; pointer-events: none; }
+.trend-tip-date { color: var(--color-muted); }
+.trend-tip strong { margin-right: var(--space-2xs); font-family: var(--font-outlier); font-weight: 400; font-variant-numeric: tabular-nums; }
+
 /* the ledger */
 .ledger { display: grid; gap: var(--space-md); min-width: 0; container-type: inline-size; }
 .ledger table { width: 100%; border-collapse: collapse; }

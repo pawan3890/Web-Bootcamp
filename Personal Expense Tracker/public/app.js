@@ -334,7 +334,70 @@ function renderTrend() {
     svg.append(label);
   }
 
-  box.replaceChildren(svg);
+  // a guide line and a dot on every line follow the pointer or the arrow keys; the card lists all three amounts
+  const guide = svgEl("line", { y1: pad.top, y2: height - pad.bottom, class: "trend-guide", visibility: "hidden" });
+  const markers = trendSeries.map((s) => svgEl("circle", { r: 4, class: "trend-marker " + s.className, visibility: "hidden" }));
+  svg.append(guide, ...markers);
+  const tip = document.createElement("div");
+  tip.className = "trend-tip";
+  tip.hidden = true;
+  let current = days.length - 1;
+
+  const show = (i) => {
+    current = Math.max(0, Math.min(days.length - 1, i));
+    const d = days[current];
+    guide.setAttribute("x1", x(current));
+    guide.setAttribute("x2", x(current));
+    guide.setAttribute("visibility", "visible");
+    trendSeries.forEach((s, n) => {
+      markers[n].setAttribute("cx", x(current));
+      markers[n].setAttribute("cy", y(d[s.key]));
+      markers[n].setAttribute("visibility", "visible");
+    });
+    const title = document.createElement("p");
+    title.className = "trend-tip-date";
+    title.textContent = formatDate(new Date(d.ms).toISOString());
+    // balance first, then money in and money out
+    const rows = [...trendSeries].reverse().map((s) => {
+      const row = document.createElement("p");
+      const key = document.createElement("span");
+      key.className = "trend-key " + s.className;
+      key.setAttribute("aria-hidden", "true");
+      const value = document.createElement("strong");
+      value.textContent = signedMoney(d[s.key]);
+      row.append(key, value, " " + s.name);
+      return row;
+    });
+    tip.replaceChildren(title, ...rows);
+    tip.hidden = false;
+    // keep the card inside the chart: it sits to the right of the line, or to the left near the end
+    const left = x(current) + 12;
+    tip.style.left = (left + tip.offsetWidth > width ? x(current) - 12 - tip.offsetWidth : left) + "px";
+    $("trend-readout").textContent = tip.textContent;
+  };
+  const hide = () => {
+    guide.setAttribute("visibility", "hidden");
+    for (const m of markers) m.setAttribute("visibility", "hidden");
+    tip.hidden = true;
+  };
+
+  svg.setAttribute("tabindex", "0");
+  svg.addEventListener("pointermove", (e) => {
+    const px = e.clientX - svg.getBoundingClientRect().left - pad.left;
+    show(days.length === 1 ? 0 : Math.round((px / plotW) * (days.length - 1)));
+  });
+  svg.addEventListener("pointerleave", () => (document.activeElement === svg ? show(current) : hide()));
+  svg.addEventListener("focus", () => show(current));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (e) => {
+    const moves = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: days.length - 1 };
+    if (e.key in moves) {
+      e.preventDefault();
+      show(moves[e.key]);
+    }
+  });
+
+  box.replaceChildren(svg, tip);
 }
 
 // redraw at the new width when the window or the column changes size
