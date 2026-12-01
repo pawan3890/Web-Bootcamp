@@ -7,5 +7,22 @@
 </head>
 <body>
   <h1>Expense Tracker</h1>
+
+  <section id="auth">
+    <form id="register-form">
+      <h2>Create an account</h2>
+      <label>Name <input name="name" autocomplete="name" required></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <button>Create account</button>
+    </form>
+
+    <form id="login-form">
+      <h2>Log in</h2>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Log in</button>
+    </form>
+  </section>
 </body>
 </html>
