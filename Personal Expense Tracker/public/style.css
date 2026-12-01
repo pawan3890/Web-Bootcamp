@@ -47,14 +47,16 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 /* signed out: the two forms side by side */
 .auth { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--gap-columns); align-items: start; width: 100%; max-width: 52rem; margin-inline: auto; }
 
-/* signed in: summary and form on the left, the ledger on the right */
+/* signed in: summary, then the ledger, then the form; on a wide screen summary and form share the left column */
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--gap-columns); align-items: start; }
 .account { display: flex; align-items: center; gap: var(--space-sm); margin-left: auto; }
 .account p { color: var(--color-muted); font-size: var(--text-sm); }
 .account strong { color: var(--color-ink); font-weight: 500; }
-.side { display: grid; gap: var(--space-xl); min-width: 0; }
 @media (min-width: 60rem) {
-  .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+  .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .summary { grid-column: 1; grid-row: 1; }
+  .entry { grid-column: 1; grid-row: 2; }
+  .ledger { grid-column: 2; grid-row: 1 / span 2; }
 }
 
 /* summary: three figures parted by hairlines */
