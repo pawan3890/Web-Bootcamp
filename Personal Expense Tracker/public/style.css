@@ -36,7 +36,7 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* top bar */
 .topbar { border-bottom: var(--rule-hair) solid var(--color-rule); }
-.topbar__inner { display: flex; align-items: center; min-height: 64px; }
+.topbar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); min-height: 64px; }
 .wordmark { max-width: none; font-size: var(--text-lg); letter-spacing: -0.01em; }
 
 main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(--space-2xl); }
@@ -49,12 +49,12 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 
 /* signed in: summary and form on the left, the ledger on the right */
 .dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl) var(--gap-columns); align-items: start; }
-.account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
-.account p { color: var(--color-ink-2); }
+.account { display: flex; align-items: center; gap: var(--space-sm); margin-left: auto; }
+.account p { color: var(--color-muted); font-size: var(--text-sm); }
+.account strong { color: var(--color-ink); font-weight: 500; }
 .side { display: grid; gap: var(--space-xl); min-width: 0; }
 @media (min-width: 60rem) {
   .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
-  .account { grid-column: 1 / -1; }
 }
 
 /* summary: three figures parted by hairlines */

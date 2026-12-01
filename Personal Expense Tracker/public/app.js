@@ -37,6 +37,7 @@ function showFormMessage(form, text, isError = false) {
 function showApp(user) {
   $("auth").hidden = true;
   $("app").hidden = false;
+  $("account").hidden = false;
   $("user-name").textContent = user.name;
   showFormMessage($("login-form"), "");
   showFormMessage($("register-form"), "");
@@ -256,6 +257,7 @@ $("logout").addEventListener("click", async () => {
   renderTransactions();
   stopEdit();
   $("app").hidden = true;
+  $("account").hidden = true;
   $("auth").hidden = false;
   showFormMessage($("login-form"), "You are logged out.");
 });
