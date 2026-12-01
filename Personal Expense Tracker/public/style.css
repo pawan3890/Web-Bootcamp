@@ -21,6 +21,9 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 .entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
 .entry h2, .entry .wide, .form-actions { grid-column: 1 / -1; }
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.form-message { color: var(--color-ink-2); font-size: var(--text-sm); }
+.form-message:empty { display: none; }
+.form-message.is-error { color: var(--color-error); }
 
 /* buttons: letterpress cards; the one primary is ink */
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-stock); background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock); font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out); }
@@ -37,8 +40,6 @@ input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 .wordmark { max-width: none; font-size: var(--text-lg); letter-spacing: -0.01em; }
 
 main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(--space-2xl); }
-#message:empty { display: none; }
-#message { color: var(--color-ink-2); }
 
 /* a sheet of cotton stock, lit from the left */
 .sheet { padding: var(--space-lg); border-radius: var(--radius-card); background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock); }

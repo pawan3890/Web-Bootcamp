@@ -17,7 +17,6 @@
   </header>
 
   <main class="container">
-  <p id="message" role="status"></p>
 
   <section id="auth" class="auth">
     <form id="register-form" class="sheet">
@@ -26,6 +25,7 @@
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
       <button class="btn" type="submit">Create account</button>
+      <p class="form-message" role="status"></p>
     </form>
 
     <form id="login-form" class="sheet">
@@ -33,6 +33,7 @@
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn btn--primary" type="submit">Log in</button>
+      <p class="form-message" role="status"></p>
     </form>
   </section>
   <section id="app" class="dashboard" hidden>
@@ -68,6 +69,7 @@
         <button id="save-button" class="btn btn--primary" type="submit">Add transaction</button>
         <button id="cancel-edit" class="btn" type="button" hidden>Cancel</button>
       </div>
+      <p class="form-message wide" role="status"></p>
     </form>
     </div>
 

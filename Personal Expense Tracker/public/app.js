@@ -28,15 +28,18 @@ let transactions = [];
 let pendingDelete = null;
 let editingId = null;
 
-function showMessage(text) {
-  $("message").textContent = text;
+function showFormMessage(form, text, isError = false) {
+  const line = form.querySelector(".form-message");
+  line.textContent = text;
+  line.classList.toggle("is-error", isError);
 }
 
 function showApp(user) {
   $("auth").hidden = true;
   $("app").hidden = false;
   $("user-name").textContent = user.name;
-  showMessage("");
+  showFormMessage($("login-form"), "");
+  showFormMessage($("register-form"), "");
   loadTransactions();
 }
 
@@ -140,9 +143,9 @@ $("register-form").addEventListener("submit", async (e) => {
   try {
     await api("/auth/register", "POST", Object.fromEntries(new FormData(form)));
     form.reset();
-    showMessage("Account created. You can log in now.");
+    showFormMessage(form, "Account created. You can log in now.");
   } catch (err) {
-    showMessage(err.message);
+    showFormMessage(form, err.message, true);
   }
 });
 
@@ -155,7 +158,7 @@ $("login-form").addEventListener("submit", async (e) => {
     form.reset();
     showApp(data.user);
   } catch (err) {
-    showMessage(err.message);
+    showFormMessage(form, err.message, true);
   }
 });
 
@@ -188,7 +191,8 @@ function stopEdit() {
 
 $("transaction-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const data = Object.fromEntries(new FormData(e.target));
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
   data.amount = Number(data.amount); // inputs give text, the API wants a number
 
   $("save-button").disabled = true;
@@ -199,10 +203,10 @@ $("transaction-form").addEventListener("submit", async (e) => {
       await api("/transactions", "POST", data);
     }
     stopEdit();
-    showMessage("");
+    showFormMessage(form, "");
     await loadTransactions();
   } catch (err) {
-    showMessage(err.message);
+    showFormMessage(form, err.message, true);
   } finally {
     $("save-button").disabled = false;
   }
@@ -229,8 +233,8 @@ async function finishPendingDelete() {
   try {
     await api("/transactions/" + t._id, "DELETE");
   } catch (err) {
-    showMessage("Could not delete: " + err.message);
     await loadTransactions();
+    showListStatus("Could not delete: " + err.message);
   }
 }
 
@@ -253,7 +257,7 @@ $("logout").addEventListener("click", async () => {
   stopEdit();
   $("app").hidden = true;
   $("auth").hidden = false;
-  showMessage("You are logged out.");
+  showFormMessage($("login-form"), "You are logged out.");
 });
 
 setToday();
