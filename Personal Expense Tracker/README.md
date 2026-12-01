@@ -5,9 +5,12 @@ A small web app where you record your income and expenses and see how much money
 ## Features
 
 - Create an account and log in. Passwords are hashed with bcrypt before they are saved.
-- Add, edit and delete income and expense transactions.
-- See your total income, total expense and balance in rupees.
-- Every user sees only their own transactions.
+- Add, edit and delete income and expense transactions. A deleted transaction can be brought back with Undo for 6 seconds.
+- See your total income, total expense and balance in rupees, for all time or for one month.
+- See where your money goes: a bar for each spending category, biggest first, with its amount and share (past six categories, the smallest are added up as "Other categories").
+- Show only income or only expenses, pick one category, or search for words in the category or description.
+- The month, filters and search stay in the page address, so a refresh or a bookmark keeps them.
+- Every user sees only their own transactions. A login lasts one hour, then you log in again.
 - Works on a phone and on a laptop.
 
 ## Built with
