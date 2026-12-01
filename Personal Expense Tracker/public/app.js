@@ -46,7 +46,7 @@ function showListStatus(text, failed = false) {
 }
 
 async function loadTransactions() {
-  showListStatus("Loading your transactions...");
+  showListStatus("Loading your transactions…");
   try {
     transactions = await api("/transactions");
     renderTransactions();
@@ -65,18 +65,22 @@ function renderTransactions() {
       row.append(cell);
     }
     const amount = document.createElement("td");
+    amount.className = "num";
     amount.textContent = (t.type === "income" ? "+" : "−") + formatMoney(t.amount);
     row.append(amount);
 
     const actions = document.createElement("td");
+    actions.className = "actions";
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
+    deleteButton.className = "btn btn--small";
     deleteButton.textContent = "Delete";
     deleteButton.setAttribute("aria-label", `Delete ${t.category}, ${formatMoney(t.amount)}`);
     deleteButton.addEventListener("click", () => deleteWithUndo(t));
 
     const editButton = document.createElement("button");
     editButton.type = "button";
+    editButton.className = "btn btn--small";
     editButton.textContent = "Edit";
     editButton.setAttribute("aria-label", `Edit ${t.category}, ${formatMoney(t.amount)}`);
     editButton.addEventListener("click", () => startEdit(t));
