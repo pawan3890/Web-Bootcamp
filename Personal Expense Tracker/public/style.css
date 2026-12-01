@@ -1,0 +1,32 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Coral (deal 2/3, seed personal-expense-tracker-dashboard-ba78·8b77956b·2026-12-01·r0)
+ * nav: top bar, a wordmark · signature: the ledger, a cotton sheet with every amount in Geist Mono down one right edge · states: loading, empty, error, full, undo
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V3 · weakest: S, a ledger could suit any money app; tied it to rupees and the student's own categories, no invented figures */
+/* Hallmark · dismissed F4 · .btn is a cotton card, the quiet control; .btn--primary in ink is the one filled button on each screen */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root { --container: 1120px; --control: 40px; --control-s: 32px; }
+
+/* forms */
+form { display: grid; gap: var(--space-md); align-content: start; min-width: 0; }
+label { display: grid; gap: var(--space-2xs); color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; }
+input, select { width: 100%; min-width: 0; min-height: var(--control); padding: 0 var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-input); outline: 2px solid transparent; outline-offset: -3px; background: var(--color-cotton); color: var(--color-ink); font-size: var(--text-md); font-weight: 400; }
+input:focus-visible, select:focus-visible { outline-color: var(--color-focus); outline-offset: -3px; border-color: var(--color-ink-2); }
+input:user-invalid { border-color: var(--color-error); }
+input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (hover: hover) { input:hover, select:hover { background: var(--color-paper); } }
+
+/* the add form sits in a tinted well */
+.entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
+.entry h2, .entry .wide, .form-actions { grid-column: 1 / -1; }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* buttons: letterpress cards; the one primary is ink */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 var(--space-md); border: 0; border-radius: var(--radius-stock); background-color: var(--color-cotton); color: var(--color-print); box-shadow: var(--edge-stock), var(--cast-stock); font-weight: 500; white-space: nowrap; cursor: pointer; transition: transform var(--dur-micro) var(--ease-out); }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); box-shadow: var(--edge-stock), var(--cast-stock-lift); } }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn--primary { background: var(--color-board); color: var(--color-board-type); box-shadow: var(--cast-stock); }
+.btn--small { position: relative; min-height: var(--control-s); padding: 0 var(--space-sm); font-size: var(--text-sm); }
+.btn--small::before { content: ""; position: absolute; inset: -6px 0; }

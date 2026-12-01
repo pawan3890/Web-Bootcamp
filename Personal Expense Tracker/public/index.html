@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Expense Tracker</title>
+  <meta name="description" content="Record your income and expenses and see your balance in rupees.">
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
 </head>
 <body>
   <h1>Expense Tracker</h1>
@@ -14,19 +18,19 @@
       <label>Name <input name="name" autocomplete="name" required></label>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
-      <button>Create account</button>
+      <button class="btn" type="submit">Create account</button>
     </form>
 
     <form id="login-form">
       <h2>Log in</h2>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <button>Log in</button>
+      <button class="btn btn--primary" type="submit">Log in</button>
     </form>
   </section>
   <section id="app" hidden>
     <p>Logged in as <strong id="user-name"></strong></p>
-    <button id="logout" type="button">Log out</button>
+    <button id="logout" class="btn" type="button">Log out</button>
 
     <section aria-labelledby="summary-title">
       <h2 id="summary-title">Summary</h2>
@@ -37,7 +41,7 @@
       </dl>
     </section>
 
-    <form id="transaction-form">
+    <form id="transaction-form" class="entry">
       <h2 id="form-title">Add a transaction</h2>
       <label>Type
         <select name="type">
@@ -46,11 +50,13 @@
         </select>
       </label>
       <label>Amount (Rs.) <input name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
-      <label>Category <input name="category" required></label>
-      <label>Date <input name="date" type="date" required></label>
-      <label>Description <input name="description"></label>
-      <button id="save-button">Add transaction</button>
-      <button id="cancel-edit" type="button" hidden>Cancel</button>
+      <label class="wide">Category <input name="category" required></label>
+      <label class="wide">Date <input name="date" type="date" required></label>
+      <label class="wide">Description <input name="description"></label>
+      <div class="form-actions">
+        <button id="save-button" class="btn btn--primary" type="submit">Add transaction</button>
+        <button id="cancel-edit" class="btn" type="button" hidden>Cancel</button>
+      </div>
     </form>
 
     <section aria-labelledby="list-title">
@@ -58,9 +64,9 @@
       <p id="list-status" role="status"></p>
       <p id="undo-bar" role="status" hidden>
         <span id="undo-text"></span>
-        <button id="undo" type="button">Undo</button>
+        <button id="undo" class="btn btn--small" type="button">Undo</button>
       </p>
-      <button id="retry" type="button" hidden>Try again</button>
+      <button id="retry" class="btn" type="button" hidden>Try again</button>
       <table id="transactions" hidden>
         <thead>
           <tr>
