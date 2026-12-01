@@ -79,6 +79,8 @@ function clearSummary() {
   $("figures").hidden = false;
   $("spending-list").replaceChildren();
   $("spending-status").textContent = "";
+  $("trend-chart").replaceChildren();
+  $("trend-status").textContent = "";
 }
 
 async function loadTransactions() {
@@ -94,6 +96,7 @@ async function loadTransactions() {
     $("figures").hidden = true;
     $("summary-status").textContent = "Could not load your balance.";
     $("spending-status").textContent = "Could not load your spending.";
+    $("trend-status").textContent = "Could not load your balance history.";
   }
 }
 
@@ -193,7 +196,95 @@ function renderSummary() {
   $("total-expense").textContent = formatMoney(expense);
   $("balance").textContent = (balance < 0 ? "−" : "") + formatMoney(Math.abs(balance));
   renderSpending();
+  renderTrend();
 }
+
+const DAY = 24 * 60 * 60 * 1000;
+const dayStart = (key) => Date.parse(key + "T00:00:00Z"); // "2026-11-20" to a UTC timestamp
+const shortDate = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const roundMoney = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const axisMoney = (amount) => (amount < 0 ? "−" : "") + "Rs. " + roundMoney.format(Math.abs(amount));
+
+// the balance at the end of every day: the chosen month (starting at 0, like the summary) or all time
+function dailyBalances() {
+  const items = transactions.filter(inChosenMonth);
+  if (items.length === 0) return [];
+  const net = new Map();
+  for (const t of items) {
+    const key = t.date.slice(0, 10);
+    net.set(key, (net.get(key) ?? 0) + (t.type === "income" ? t.amount : -t.amount));
+  }
+  const keys = [...net.keys()].sort();
+  let start = dayStart(keys[0]);
+  let end = dayStart(keys.at(-1));
+  if (filters.month) {
+    start = dayStart(filters.month + "-01");
+    const next = new Date(start);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const today = dayStart(new Date().toLocaleDateString("en-CA"));
+    // the current month stops at today; past months run to their last day
+    end = Math.max(end, Math.min(next.getTime() - DAY, today >= start ? today : next.getTime() - DAY));
+  }
+  const days = [];
+  let balance = 0;
+  for (let ms = start; ms <= end; ms += DAY) {
+    balance += net.get(new Date(ms).toISOString().slice(0, 10)) ?? 0;
+    days.push({ ms, balance });
+  }
+  return days;
+}
+
+const svgNS = "http://www.w3.org/2000/svg";
+function svgEl(name, attrs) {
+  const el = document.createElementNS(svgNS, name);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+}
+
+function renderTrend() {
+  const box = $("trend-chart");
+  const days = dailyBalances();
+  $("trend-status").textContent = days.length ? "" : filters.month ? "No transactions in this month yet." : "No transactions yet.";
+  if (days.length === 0) return box.replaceChildren();
+
+  const width = box.clientWidth || 600;
+  const height = 180;
+  const pad = { left: 88, right: 8, top: 8, bottom: 24 };
+  const values = days.map((d) => d.balance);
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values) === low ? low + 1 : Math.max(0, ...values);
+  const x = (i) => pad.left + (days.length === 1 ? (width - pad.left - pad.right) / 2 : (i / (days.length - 1)) * (width - pad.left - pad.right));
+  const y = (v) => pad.top + ((high - v) / (high - low)) * (height - pad.top - pad.bottom);
+
+  const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Balance over time" });
+  // three ruled lines: the highest balance, zero, the lowest
+  for (const v of new Set([high, 0, low])) {
+    svg.append(svgEl("line", { x1: pad.left, x2: width - pad.right, y1: y(v), y2: y(v), class: v === 0 ? "trend-zero" : "trend-grid" }));
+    const label = svgEl("text", { x: pad.left - 8, y: y(v), "text-anchor": "end", "dominant-baseline": "middle", class: "trend-label" });
+    label.textContent = axisMoney(v);
+    svg.append(label);
+  }
+  // the balance stays flat between days and moves on the day money comes in or goes out
+  let path = `M${x(0)} ${y(0)}`;
+  days.forEach((d, i) => {
+    path += ` V${y(d.balance)}`;
+    if (i < days.length - 1) path += ` H${x(i + 1)}`;
+  });
+  svg.append(svgEl("path", { d: path, class: "trend-line" }));
+  svg.append(svgEl("circle", { cx: x(days.length - 1), cy: y(values.at(-1)), r: 4, class: "trend-dot" }));
+  for (const [i, anchor] of [[0, "start"], [days.length - 1, "end"]]) {
+    const label = svgEl("text", { x: x(i), y: height - 4, "text-anchor": days.length === 1 ? "middle" : anchor, class: "trend-label" });
+    label.textContent = shortDate(days[i].ms);
+    svg.append(label);
+    if (days.length === 1) break;
+  }
+  box.replaceChildren(svg);
+}
+
+// redraw at the new width when the window or the column changes size
+new ResizeObserver(() => {
+  if (!$("app").hidden && transactions.length) renderTrend();
+}).observe($("trend-chart"));
 
 // one bar per category, biggest first; every amount is written as text, the bar only shows the size
 function renderSpending() {

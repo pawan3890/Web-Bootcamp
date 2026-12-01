@@ -58,8 +58,10 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
   .summary { grid-column: 1; grid-row: 1; }
   .spending { grid-column: 1; grid-row: 2; }
   .entry { grid-column: 1; grid-row: 3; }
-  .ledger { grid-column: 2; grid-row: 1 / span 3; }
+  .main-column { grid-column: 2; grid-row: 1 / span 3; }
 }
+
+.main-column { display: grid; gap: var(--space-xl); align-content: start; min-width: 0; }
 
 /* summary: three figures parted by hairlines */
 .summary { display: grid; gap: var(--space-sm); }
@@ -81,6 +83,16 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .spending-amount { color: var(--color-ink); font-size: var(--text-sm); }
 .spending-share { color: var(--color-muted); }
 .spending-bar { grid-column: 1 / -1; display: block; width: calc(var(--share) * 100%); min-width: 2px; height: 8px; border-radius: 0 2px 2px 0; background: var(--color-accent-2); }
+
+/* balance over time: one stepped line, ruled at the highest, zero and the lowest */
+.trend { display: grid; gap: var(--space-sm); min-width: 0; }
+.trend-chart { position: relative; min-width: 0; }
+.trend-chart svg { display: block; max-width: 100%; overflow: visible; }
+.trend-line { fill: none; stroke: var(--color-accent-2); stroke-width: 2; stroke-linejoin: round; }
+.trend-grid { stroke: var(--color-rule); stroke-width: 1; }
+.trend-zero { stroke: var(--color-rule-2); stroke-width: 1; }
+.trend-label { fill: var(--color-muted); font-family: var(--font-outlier); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.trend-dot { fill: var(--color-accent-2); stroke: var(--color-cotton); stroke-width: 2; }
 
 /* the ledger */
 .ledger { display: grid; gap: var(--space-md); min-width: 0; container-type: inline-size; }

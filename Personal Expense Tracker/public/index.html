@@ -56,12 +56,12 @@
       </dl>
     </section>
 
-    <section class="spending" aria-labelledby="spending-title">
-      <h2 id="spending-title">Spending by category</h2>
-      <p id="spending-status" class="status" role="status"></p>
-      <ol id="spending-list" class="spending-list"></ol>
+    <div class="main-column">
+    <section class="trend sheet" aria-labelledby="trend-title">
+      <h2 id="trend-title">Balance over time</h2>
+      <p id="trend-status" class="status" role="status"></p>
+      <div id="trend-chart" class="trend-chart"></div>
     </section>
-
     <section class="ledger sheet" aria-labelledby="list-title">
       <h2 id="list-title">Transactions</h2>
       <div id="filters" class="filters">
@@ -97,6 +97,13 @@
         </thead>
         <tbody id="transaction-rows"></tbody>
       </table>
+    </section>
+    </div>
+
+    <section class="spending" aria-labelledby="spending-title">
+      <h2 id="spending-title">Spending by category</h2>
+      <p id="spending-status" class="status" role="status"></p>
+      <ol id="spending-list" class="spending-list"></ol>
     </section>
 
     <form id="transaction-form" class="entry">
