@@ -6,7 +6,7 @@
 @import url("./tokens.css");
 @import url("./base.css");
 
-:root { --container: 1120px; --control: 40px; --control-s: 32px; }
+:root { --container: 1280px; --control: 40px; --control-s: 32px; }
 
 /* forms */
 form { display: grid; gap: var(--space-md); align-content: start; min-width: 0; }
@@ -78,9 +78,9 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .ledger tbody tr:last-child td { border-bottom: 0; }
 .ledger td:first-child { color: var(--color-ink-2); white-space: nowrap; }
 .ledger td:nth-child(2) { white-space: nowrap; }
-.ledger .num, .ledger th:nth-child(4) { text-align: right; }
+.ledger .num, .ledger th:nth-child(n+4) { text-align: right; }
 .num { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.actions, .ledger th:last-child { text-align: right; white-space: nowrap; }
+.actions { text-align: right; white-space: nowrap; }
 .actions .btn + .btn { margin-left: var(--space-xs); }
 .placeholder span { display: block; width: 5em; height: 0.8em; border-radius: var(--radius-input); background: var(--color-paper-3); }
 .placeholder td:nth-child(3) span { width: 8em; }
@@ -95,7 +95,7 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 }
 
 /* when the ledger is too narrow for its columns, each row stacks: what and when on the left, the amount and its buttons on the right */
-@container (max-width: 36rem) {
+@container (max-width: 44rem) {
   .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
   .ledger tbody tr:last-child { border-bottom: 0; }

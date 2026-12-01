@@ -97,7 +97,6 @@ function renderTransactions() {
     const amount = document.createElement("td");
     amount.className = "num";
     amount.textContent = (t.type === "income" ? "+" : "−") + formatMoney(t.amount);
-    row.append(amount);
 
     const actions = document.createElement("td");
     actions.className = "actions";
@@ -116,7 +115,7 @@ function renderTransactions() {
     editButton.addEventListener("click", () => startEdit(t));
 
     actions.append(editButton, deleteButton);
-    row.append(actions);
+    row.append(actions, amount);
     return row;
   });
   $("transaction-rows").replaceChildren(...rows);
