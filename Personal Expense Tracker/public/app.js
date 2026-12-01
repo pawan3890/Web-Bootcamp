@@ -151,6 +151,7 @@ function renderTransactions() {
   } else {
     showListStatus(rows.length === 0 ? "No transactions match these filters." : "");
   }
+  $("clear-filters").hidden = !(transactions.length > 0 && rows.length === 0);
   renderSummary();
 }
 
@@ -281,6 +282,15 @@ for (const radio of document.querySelectorAll('[name="filter-type"]')) {
   });
 }
 
+function clearFilters() {
+  filters.type = "";
+  filters.category = "";
+  $("filter-all").checked = true;
+  renderTransactions();
+}
+
+$("clear-filters").addEventListener("click", clearFilters);
+
 $("filter-category").addEventListener("change", (e) => {
   filters.category = e.target.value;
   renderTransactions();
@@ -293,9 +303,7 @@ $("retry").addEventListener("click", loadTransactions);
 function showLoggedOut(message) {
   localStorage.removeItem("token");
   transactions = [];
-  filters.type = "";
-  $("filter-all").checked = true;
-  renderTransactions();
+  clearFilters();
   stopEdit();
   $("app").hidden = true;
   $("account").hidden = true;
