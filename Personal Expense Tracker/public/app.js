@@ -204,34 +204,55 @@ const dayStart = (key) => Date.parse(key + "T00:00:00Z"); // "2026-11-20" to a U
 const shortDate = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const roundMoney = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const axisMoney = (amount) => (amount < 0 ? "−" : "") + "Rs. " + roundMoney.format(Math.abs(amount));
+const signedMoney = (amount) => (amount < 0 ? "−" : "") + formatMoney(Math.abs(amount));
+const todayStart = () => dayStart(new Date().toLocaleDateString("en-CA"));
 
-// the balance at the end of every day: the chosen month (starting at 0, like the summary) or all time
-function dailyBalances() {
+// money in, money out and the balance so far, at the end of every day of the chosen month (or all time)
+function dailyTotals() {
   const items = transactions.filter(inChosenMonth);
   if (items.length === 0) return [];
-  const net = new Map();
+  const byDay = new Map();
   for (const t of items) {
     const key = t.date.slice(0, 10);
-    net.set(key, (net.get(key) ?? 0) + (t.type === "income" ? t.amount : -t.amount));
+    const day = byDay.get(key) ?? { income: 0, expense: 0 };
+    day[t.type] += t.amount;
+    byDay.set(key, day);
   }
-  const keys = [...net.keys()].sort();
+  const keys = [...byDay.keys()].sort();
   let start = dayStart(keys[0]);
   let end = dayStart(keys.at(-1));
   if (filters.month) {
     start = dayStart(filters.month + "-01");
     const next = new Date(start);
     next.setUTCMonth(next.getUTCMonth() + 1);
-    const today = dayStart(new Date().toLocaleDateString("en-CA"));
+    const lastDay = next.getTime() - DAY;
     // the current month stops at today; past months run to their last day
-    end = Math.max(end, Math.min(next.getTime() - DAY, today >= start ? today : next.getTime() - DAY));
+    end = Math.max(end, todayStart() >= start && todayStart() < lastDay ? todayStart() : lastDay);
   }
   const days = [];
-  let balance = 0;
+  let income = 0;
+  let expense = 0;
   for (let ms = start; ms <= end; ms += DAY) {
-    balance += net.get(new Date(ms).toISOString().slice(0, 10)) ?? 0;
-    days.push({ ms, balance });
+    const day = byDay.get(new Date(ms).toISOString().slice(0, 10));
+    income += day?.income ?? 0;
+    expense += day?.expense ?? 0;
+    days.push({ ms, income, expense, balance: income - expense });
   }
   return days;
+}
+
+// the three lines, drawn in this order; each has its own colour and dash so it never relies on colour alone
+const trendSeries = [
+  { key: "income", name: "Money in", className: "trend-income" },
+  { key: "expense", name: "Money out", className: "trend-expense" },
+  { key: "balance", name: "Balance", className: "trend-balance" },
+];
+
+// round gridline steps: 1, 2, 2.5 or 5 times a power of ten
+function niceStep(range) {
+  const raw = range / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw);
 }
 
 const svgNS = "http://www.w3.org/2000/svg";
@@ -241,118 +262,79 @@ function svgEl(name, attrs) {
   return el;
 }
 
+function renderTrendSummary(days) {
+  const last = days.at(-1);
+  const period = filters.month ? formatMonth(filters.month) : "All time";
+  $("trend-period").textContent = period;
+  const bold = (text) => {
+    const b = document.createElement("strong");
+    b.textContent = text;
+    return b;
+  };
+  $("trend-summary").replaceChildren(
+    bold(formatMoney(last.income)), " came in and ",
+    bold(formatMoney(last.expense)), " went out, leaving ",
+    bold(signedMoney(last.balance)), ".",
+  );
+  $("trend-legend").replaceChildren(...trendSeries.map((s) => {
+    const item = document.createElement("li");
+    const key = document.createElement("span");
+    key.className = "trend-key " + s.className;
+    key.setAttribute("aria-hidden", "true");
+    item.append(key, s.name + " ", bold(signedMoney(last[s.key])));
+    return item;
+  }));
+}
+
 function renderTrend() {
   const box = $("trend-chart");
-  const days = dailyBalances();
+  const days = dailyTotals();
   $("trend-status").textContent = days.length ? "" : filters.month ? "No transactions in this month yet." : "No transactions yet.";
-  $("trend-caption").textContent = "";
-  if (days.length === 0) return box.replaceChildren();
+  $("trend-period").textContent = filters.month ? formatMonth(filters.month) : "All time";
+  if (days.length === 0) {
+    $("trend-summary").replaceChildren();
+    $("trend-legend").replaceChildren();
+    return box.replaceChildren();
+  }
+  renderTrendSummary(days);
 
   const width = box.clientWidth || 600;
-  const height = 180;
-  const pad = { left: 88, right: 8, top: 8, bottom: 24 };
-  const values = days.map((d) => d.balance);
-  const low = Math.min(0, ...values);
-  const high = Math.max(0, ...values) === low ? low + 1 : Math.max(0, ...values);
-  const x = (i) => pad.left + (days.length === 1 ? (width - pad.left - pad.right) / 2 : (i / (days.length - 1)) * (width - pad.left - pad.right));
+  const height = 200;
+  const pad = { left: 80, right: 12, top: 8, bottom: 24 };
+  const all = days.flatMap((d) => [d.income, d.expense, d.balance]);
+  const step = niceStep(Math.max(...all, 0) - Math.min(...all, 0) || 1);
+  const low = Math.floor(Math.min(0, ...all) / step) * step;
+  const high = Math.ceil(Math.max(0, ...all) / step) * step || step;
+  const plotW = width - pad.left - pad.right;
+  const x = (i) => pad.left + (days.length === 1 ? plotW / 2 : (i / (days.length - 1)) * plotW);
   const y = (v) => pad.top + ((high - v) / (high - low)) * (height - pad.top - pad.bottom);
 
-  const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Balance over time" });
-  // three ruled lines: the highest balance, zero, the lowest
-  for (const v of new Set([high, 0, low])) {
+  const svg = svgEl("svg", { width, height, viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Money in, money out and balance over time" });
+  for (let v = low; v <= high + step / 2; v += step) {
     svg.append(svgEl("line", { x1: pad.left, x2: width - pad.right, y1: y(v), y2: y(v), class: v === 0 ? "trend-zero" : "trend-grid" }));
     const label = svgEl("text", { x: pad.left - 8, y: y(v), "text-anchor": "end", "dominant-baseline": "middle", class: "trend-label" });
     label.textContent = axisMoney(v);
     svg.append(label);
   }
-  // the balance stays flat between days and moves on the day money comes in or goes out
-  let path = `M${x(0)} ${y(0)}`;
-  days.forEach((d, i) => {
-    path += ` V${y(d.balance)}`;
-    if (i < days.length - 1) path += ` H${x(i + 1)}`;
-  });
-  svg.append(svgEl("path", { d: path, class: "trend-line" }));
-  svg.append(svgEl("circle", { cx: x(days.length - 1), cy: y(values.at(-1)), r: 4, class: "trend-dot" }));
-  for (const [i, anchor] of [[0, "start"], [days.length - 1, "end"]]) {
-    const label = svgEl("text", { x: x(i), y: height - 4, "text-anchor": days.length === 1 ? "middle" : anchor, class: "trend-label" });
-    label.textContent = shortDate(days[i].ms);
+
+  // a light area under the balance, then the three lines on top
+  const points = (key) => days.map((d, i) => `${x(i)} ${y(d[key])}`).join(" L");
+  svg.append(svgEl("path", { d: `M${points("balance")} L${x(days.length - 1)} ${y(0)} L${x(0)} ${y(0)} Z`, class: "trend-area" }));
+  for (const s of trendSeries) {
+    svg.append(svgEl("path", { d: "M" + points(s.key), class: "trend-line " + s.className }));
+  }
+  svg.append(svgEl("circle", { cx: x(days.length - 1), cy: y(days.at(-1).balance), r: 4, class: "trend-dot" }));
+
+  // dates at the start, the middle and the end ("Today" when the line reaches today)
+  const marks = days.length === 1 ? [0] : days.length < 5 ? [0, days.length - 1] : [0, Math.floor((days.length - 1) / 2), days.length - 1];
+  for (const i of marks) {
+    const anchor = days.length === 1 ? "middle" : i === 0 ? "start" : i === days.length - 1 ? "end" : "middle";
+    const label = svgEl("text", { x: x(i), y: height - 4, "text-anchor": anchor, class: "trend-label" });
+    label.textContent = days[i].ms === todayStart() ? "Today" : shortDate(days[i].ms);
     svg.append(label);
-    if (days.length === 1) break;
   }
-  // a guide line, a dot and a small label follow the pointer or the arrow keys
-  const guide = svgEl("line", { y1: pad.top, y2: height - pad.bottom, class: "trend-guide", visibility: "hidden" });
-  const marker = svgEl("circle", { r: 4, class: "trend-dot", visibility: "hidden" });
-  svg.append(guide, marker);
-  const tip = document.createElement("div");
-  tip.className = "trend-tip";
-  tip.hidden = true;
-  let current = days.length - 1;
 
-  const show = (i) => {
-    current = Math.max(0, Math.min(days.length - 1, i));
-    const d = days[current];
-    for (const [k, v] of [["x1", x(current)], ["x2", x(current)]]) guide.setAttribute(k, v);
-    marker.setAttribute("cx", x(current));
-    marker.setAttribute("cy", y(d.balance));
-    guide.setAttribute("visibility", "visible");
-    marker.setAttribute("visibility", "visible");
-    const amount = document.createElement("strong");
-    amount.textContent = (d.balance < 0 ? "−" : "") + formatMoney(Math.abs(d.balance));
-    tip.replaceChildren(amount, " " + formatDate(new Date(d.ms).toISOString()));
-    tip.hidden = false;
-    tip.style.left = Math.min(Math.max(x(current), pad.left), width - pad.right) + "px";
-    $("trend-readout").textContent = tip.textContent;
-  };
-  const hide = () => {
-    guide.setAttribute("visibility", "hidden");
-    marker.setAttribute("visibility", "hidden");
-    tip.hidden = true;
-  };
-
-  svg.setAttribute("tabindex", "0");
-  svg.addEventListener("pointermove", (e) => {
-    const plot = width - pad.left - pad.right;
-    const px = e.clientX - svg.getBoundingClientRect().left - pad.left;
-    show(days.length === 1 ? 0 : Math.round((px / plot) * (days.length - 1)));
-  });
-  svg.addEventListener("pointerleave", () => document.activeElement === svg ? show(current) : hide());
-  svg.addEventListener("focus", () => show(current));
-  svg.addEventListener("blur", hide);
-  svg.addEventListener("keydown", (e) => {
-    const moves = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: days.length - 1 };
-    if (e.key in moves) {
-      e.preventDefault();
-      show(moves[e.key]);
-    }
-  });
-
-  // say it in words: where it ended, its highest and its lowest day
-  const money = (v) => (v < 0 ? "−" : "") + formatMoney(Math.abs(v));
-  const top = days.reduce((a, b) => (b.balance > a.balance ? b : a));
-  const bottom = days.reduce((a, b) => (b.balance < a.balance ? b : a));
-  const ended = `Ended at ${money(values.at(-1))}.`;
-  $("trend-caption").textContent = top.balance === bottom.balance ? ended : `${ended} Highest ${money(top.balance)} on ${shortDate(top.ms)}, lowest ${money(bottom.balance)} on ${shortDate(bottom.ms)}.`;
-
-  // the days the balance changed, as a table that screen readers read instead of the picture
-  const table = document.createElement("table");
-  table.className = "visually-hidden";
-  const head = table.createTHead().insertRow();
-  for (const text of ["Date", "Balance"]) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.textContent = text;
-    head.append(th);
-  }
-  const body = table.createTBody();
-  days.forEach((d, i) => {
-    if (i > 0 && d.balance === days[i - 1].balance) return;
-    const row = body.insertRow();
-    row.insertCell().textContent = formatDate(new Date(d.ms).toISOString());
-    row.insertCell().textContent = money(d.balance);
-  });
-  svg.setAttribute("aria-label", "Balance over time, shown as a table below");
-
-  box.replaceChildren(svg, tip, table);
+  box.replaceChildren(svg);
 }
 
 // redraw at the new width when the window or the column changes size

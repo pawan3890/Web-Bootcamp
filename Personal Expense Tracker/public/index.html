@@ -58,11 +58,14 @@
 
     <div class="main-column">
     <section class="trend sheet" aria-labelledby="trend-title">
-      <h2 id="trend-title">Balance over time</h2>
+      <div class="trend-head">
+        <h2 id="trend-title">Money over time</h2>
+        <span id="trend-period" class="trend-period"></span>
+      </div>
+      <p id="trend-summary" class="trend-summary"></p>
+      <ul id="trend-legend" class="trend-legend"></ul>
       <p id="trend-status" class="status" role="status"></p>
       <div id="trend-chart" class="trend-chart"></div>
-      <p id="trend-readout" class="visually-hidden" role="status"></p>
-      <p id="trend-caption" class="trend-caption"></p>
     </section>
     <section class="ledger sheet" aria-labelledby="list-title">
       <h2 id="list-title">Transactions</h2>
