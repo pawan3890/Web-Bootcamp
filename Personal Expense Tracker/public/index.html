@@ -22,21 +22,23 @@
 
   <main class="container">
 
-  <section id="auth" class="auth">
+  <noscript><p>This app needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+  <section id="auth" class="auth" hidden>
+    <form id="login-form" class="sheet">
+      <h2>Log in</h2>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn--primary" type="submit">Log in</button>
+      <p class="form-message" role="status"></p>
+    </form>
+
     <form id="register-form" class="sheet">
       <h2>Create an account</h2>
       <label>Name <input name="name" autocomplete="name" required></label>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
       <button class="btn" type="submit">Create account</button>
-      <p class="form-message" role="status"></p>
-    </form>
-
-    <form id="login-form" class="sheet">
-      <h2>Log in</h2>
-      <label>Email <input name="email" type="email" autocomplete="email" required></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="btn btn--primary" type="submit">Log in</button>
       <p class="form-message" role="status"></p>
     </form>
   </section>

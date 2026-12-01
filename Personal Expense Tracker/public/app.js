@@ -264,9 +264,18 @@ $("logout").addEventListener("click", async () => {
 
 setToday();
 
-// still logged in from last time?
+function showAuth() {
+  $("auth").hidden = false;
+}
+
+// still logged in from last time? the forms stay hidden until we know
 if (localStorage.getItem("token")) {
   api("/auth/me")
     .then(showApp)
-    .catch(() => localStorage.removeItem("token"));
+    .catch(() => {
+      localStorage.removeItem("token");
+      showAuth();
+    });
+} else {
+  showAuth();
 }
