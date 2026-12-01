@@ -22,3 +22,15 @@ async function api(path, method = "GET", body) {
 function showMessage(text) {
   $("message").textContent = text;
 }
+
+$("register-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); // stop the page from reloading
+  const form = e.target;
+  try {
+    await api("/auth/register", "POST", Object.fromEntries(new FormData(form)));
+    form.reset();
+    showMessage("Account created. You can log in now.");
+  } catch (err) {
+    showMessage(err.message);
+  }
+});
