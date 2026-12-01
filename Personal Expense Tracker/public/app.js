@@ -108,6 +108,30 @@ $("login-form").addEventListener("submit", async (e) => {
   }
 });
 
+function setToday() {
+  $("transaction-form").elements.date.value = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
+}
+
+$("transaction-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+  data.amount = Number(data.amount); // inputs give text, the API wants a number
+
+  $("save-button").disabled = true;
+  try {
+    await api("/transactions", "POST", data);
+    form.reset();
+    setToday();
+    showMessage("");
+    await loadTransactions();
+  } catch (err) {
+    showMessage(err.message);
+  } finally {
+    $("save-button").disabled = false;
+  }
+});
+
 $("retry").addEventListener("click", loadTransactions);
 
 $("logout").addEventListener("click", () => {
@@ -118,6 +142,8 @@ $("logout").addEventListener("click", () => {
   $("auth").hidden = false;
   showMessage("You are logged out.");
 });
+
+setToday();
 
 // still logged in from last time?
 if (localStorage.getItem("token")) {
