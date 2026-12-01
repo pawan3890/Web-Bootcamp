@@ -2,6 +2,7 @@
  * nav: top bar, a wordmark · signature: the ledger, a cotton sheet with every amount in Geist Mono down one right edge · states: loading, empty, error, full, undo
  * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V3 · weakest: S, a ledger could suit any money app; tied it to rupees and the student's own categories, no invented figures */
+/* Hallmark · finish-review: subagent · 8 findings · 8 resolved · gap: none */
 /* Hallmark · dismissed F4 · .btn is a cotton card, the quiet control; .btn--primary in ink is the one filled button on each screen */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -79,6 +80,7 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .ledger th:first-child, .ledger td:first-child { padding-left: 0; }
 .ledger th:last-child, .ledger td:last-child { padding-right: 0; }
 .ledger tbody tr:last-child td { border-bottom: 0; }
+.ledger tr[aria-current="true"] { background: var(--color-paper-2); }
 .ledger td:first-child { color: var(--color-ink-2); white-space: nowrap; }
 .ledger td:nth-child(2) { white-space: nowrap; }
 .ledger .num, .ledger th:nth-child(n+4) { text-align: right; }

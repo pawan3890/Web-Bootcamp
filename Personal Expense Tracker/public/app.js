@@ -92,6 +92,7 @@ async function loadTransactions() {
 function renderTransactions() {
   const rows = transactions.map((t) => {
     const row = document.createElement("tr");
+    if (t._id === editingId) row.setAttribute("aria-current", "true");
     // textContent, never innerHTML, so typed text can't run as code
     for (const text of [formatDate(t.date), t.category, t.description ?? ""]) {
       const cell = document.createElement("td");
@@ -178,6 +179,7 @@ function startEdit(t) {
   $("form-title").textContent = "Edit transaction";
   $("save-button").textContent = "Save changes";
   $("cancel-edit").hidden = false;
+  renderTransactions();
   fields.amount.focus();
 }
 
@@ -188,6 +190,7 @@ function stopEdit() {
   $("form-title").textContent = "Add a transaction";
   $("save-button").textContent = "Add transaction";
   $("cancel-edit").hidden = true;
+  renderTransactions();
 }
 
 $("transaction-form").addEventListener("submit", async (e) => {
