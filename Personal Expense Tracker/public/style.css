@@ -119,6 +119,15 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .trend-tip-date { color: var(--color-muted); }
 .trend-tip strong { margin-right: var(--space-2xs); font-family: var(--font-outlier); font-weight: 400; font-variant-numeric: tabular-nums; }
 
+.trend-toggle { justify-self: start; }
+.trend-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.trend-table th { padding: 0 var(--space-xs) var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule-2); color: var(--color-muted); font-weight: 500; text-align: right; white-space: nowrap; }
+.trend-table th:first-child { text-align: left; }
+.trend-table td { padding: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); white-space: nowrap; }
+.trend-table th:first-child, .trend-table td:first-child { padding-left: 0; }
+.trend-table th:last-child, .trend-table td:last-child { padding-right: 0; }
+.trend-table td.num { text-align: right; }
+
 /* the ledger */
 .ledger { display: grid; gap: var(--space-md); min-width: 0; container-type: inline-size; }
 .ledger table { width: 100%; border-collapse: collapse; }

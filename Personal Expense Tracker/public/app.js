@@ -294,6 +294,7 @@ function renderTrend() {
   if (days.length === 0) {
     $("trend-summary").replaceChildren();
     $("trend-legend").replaceChildren();
+    $("trend-table").replaceChildren();
     return box.replaceChildren();
   }
   renderTrendSummary(days);
@@ -397,8 +398,48 @@ function renderTrend() {
     }
   });
 
+  renderTrendTable(days);
   box.replaceChildren(svg, tip);
 }
+
+// the chart's numbers as a table, for the days money moved; it opens with "Show the numbers"
+function renderTrendTable(days) {
+  const table = $("trend-table");
+  const head = document.createElement("tr");
+  for (const text of ["Date", "Money in", "Money out", "Balance"]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = text;
+    head.append(th);
+  }
+  const rows = days
+    .filter((d, i) => i === 0 || d.income !== days[i - 1].income || d.expense !== days[i - 1].expense)
+    .map((d) => {
+      const row = document.createElement("tr");
+      const date = document.createElement("td");
+      date.textContent = formatDate(new Date(d.ms).toISOString());
+      row.append(date);
+      for (const key of ["income", "expense", "balance"]) {
+        const cell = document.createElement("td");
+        cell.className = "num";
+        cell.textContent = signedMoney(d[key]);
+        row.append(cell);
+      }
+      return row;
+    });
+  const thead = document.createElement("thead");
+  thead.append(head);
+  const tbody = document.createElement("tbody");
+  tbody.append(...rows);
+  table.replaceChildren(thead, tbody);
+}
+
+$("trend-toggle").addEventListener("click", () => {
+  const open = $("trend-toggle").getAttribute("aria-expanded") !== "true";
+  $("trend-toggle").setAttribute("aria-expanded", String(open));
+  $("trend-toggle").textContent = open ? "Hide the numbers" : "Show the numbers";
+  $("trend-table").hidden = !open;
+});
 
 // redraw at the new width when the window or the column changes size
 new ResizeObserver(() => {
