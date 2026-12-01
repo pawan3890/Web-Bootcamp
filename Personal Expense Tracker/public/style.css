@@ -54,10 +54,11 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .account p { color: var(--color-muted); font-size: var(--text-sm); }
 .account strong { color: var(--color-ink); font-weight: 500; }
 @media (min-width: 60rem) {
-  .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .dashboard { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
   .summary { grid-column: 1; grid-row: 1; }
-  .entry { grid-column: 1; grid-row: 2; }
-  .ledger { grid-column: 2; grid-row: 1 / span 2; }
+  .spending { grid-column: 1; grid-row: 2; }
+  .entry { grid-column: 1; grid-row: 3; }
+  .ledger { grid-column: 2; grid-row: 1 / span 3; }
 }
 
 /* summary: three figures parted by hairlines */
@@ -71,6 +72,14 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .figures div:last-child dt { color: var(--color-ink); }
 .figures div:last-child dd { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
 .figures dd:empty::before { content: ""; display: inline-block; width: 7em; height: 0.8em; border-radius: var(--radius-input); background: var(--color-paper-3); vertical-align: middle; }
+
+/* spending by category: thin bars from one baseline, the amount beside each name */
+.spending { display: grid; gap: var(--space-sm); min-width: 0; }
+.spending-list { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.spending-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--space-2xs) var(--space-sm); }
+.spending-name { min-width: 0; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-sm); }
+.spending-amount { color: var(--color-ink); font-size: var(--text-sm); }
+.spending-bar { grid-column: 1 / -1; display: block; width: calc(var(--share) * 100%); min-width: 2px; height: 8px; border-radius: 0 2px 2px 0; background: var(--color-accent-2); }
 
 /* the ledger */
 .ledger { display: grid; gap: var(--space-md); min-width: 0; container-type: inline-size; }

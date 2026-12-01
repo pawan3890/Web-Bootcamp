@@ -77,6 +77,8 @@ function clearSummary() {
   for (const id of ["total-income", "total-expense", "balance"]) $(id).textContent = "";
   $("summary-status").textContent = "";
   $("figures").hidden = false;
+  $("spending-list").replaceChildren();
+  $("spending-status").textContent = "";
 }
 
 async function loadTransactions() {
@@ -91,6 +93,7 @@ async function loadTransactions() {
     showListStatus("Could not load your transactions: " + err.message, true);
     $("figures").hidden = true;
     $("summary-status").textContent = "Could not load your balance.";
+    $("spending-status").textContent = "Could not load your spending.";
   }
 }
 
@@ -189,6 +192,35 @@ function renderSummary() {
   $("total-income").textContent = formatMoney(income);
   $("total-expense").textContent = formatMoney(expense);
   $("balance").textContent = (balance < 0 ? "−" : "") + formatMoney(Math.abs(balance));
+  renderSpending();
+}
+
+// one bar per category, biggest first; every amount is written as text, the bar only shows the size
+function renderSpending() {
+  const totals = new Map();
+  for (const t of transactions) {
+    if (t.type === "expense" && inChosenMonth(t)) totals.set(t.category, (totals.get(t.category) ?? 0) + t.amount);
+  }
+  const rows = [...totals].sort((a, b) => b[1] - a[1]);
+  const biggest = rows.length ? rows[0][1] : 0;
+
+  $("spending-list").replaceChildren(...rows.map(([category, amount]) => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.className = "spending-name";
+    name.textContent = category;
+    const value = document.createElement("span");
+    value.className = "spending-amount num";
+    value.textContent = formatMoney(amount);
+    const bar = document.createElement("span");
+    bar.className = "spending-bar";
+    bar.setAttribute("aria-hidden", "true");
+    bar.style.setProperty("--share", amount / biggest);
+    item.append(name, value, bar);
+    return item;
+  }));
+  $("spending-list").hidden = rows.length === 0;
+  $("spending-status").textContent = rows.length ? "" : filters.month ? "No spending in this month." : "No spending yet.";
 }
 
 $("register-form").addEventListener("submit", async (e) => {
