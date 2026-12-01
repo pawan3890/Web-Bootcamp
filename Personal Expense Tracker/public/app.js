@@ -26,6 +26,7 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "
 
 let transactions = [];
 let pendingDelete = null;
+let editingId = null;
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -73,7 +74,14 @@ function renderTransactions() {
     deleteButton.textContent = "Delete";
     deleteButton.setAttribute("aria-label", `Delete ${t.category}, ${formatMoney(t.amount)}`);
     deleteButton.addEventListener("click", () => deleteWithUndo(t));
-    actions.append(deleteButton);
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.setAttribute("aria-label", `Edit ${t.category}, ${formatMoney(t.amount)}`);
+    editButton.addEventListener("click", () => startEdit(t));
+
+    actions.append(editButton, deleteButton);
     row.append(actions);
     return row;
   });
@@ -122,17 +130,42 @@ function setToday() {
   $("transaction-form").elements.date.value = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
 }
 
+function startEdit(t) {
+  const fields = $("transaction-form").elements;
+  fields.type.value = t.type;
+  fields.amount.value = t.amount;
+  fields.category.value = t.category;
+  fields.date.value = t.date.slice(0, 10);
+  fields.description.value = t.description ?? "";
+  editingId = t._id;
+  $("form-title").textContent = "Edit transaction";
+  $("save-button").textContent = "Save changes";
+  $("cancel-edit").hidden = false;
+  fields.amount.focus();
+}
+
+function stopEdit() {
+  editingId = null;
+  $("transaction-form").reset();
+  setToday();
+  $("form-title").textContent = "Add a transaction";
+  $("save-button").textContent = "Add transaction";
+  $("cancel-edit").hidden = true;
+}
+
 $("transaction-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const form = e.target;
-  const data = Object.fromEntries(new FormData(form));
+  const data = Object.fromEntries(new FormData(e.target));
   data.amount = Number(data.amount); // inputs give text, the API wants a number
 
   $("save-button").disabled = true;
   try {
-    await api("/transactions", "POST", data);
-    form.reset();
-    setToday();
+    if (editingId) {
+      await api("/transactions/" + editingId, "PUT", data);
+    } else {
+      await api("/transactions", "POST", data);
+    }
+    stopEdit();
     showMessage("");
     await loadTransactions();
   } catch (err) {
@@ -145,6 +178,7 @@ $("transaction-form").addEventListener("submit", async (e) => {
 // hide the row now, really delete it after 6 seconds unless Undo is pressed
 // shortcut: closing the tab within those 6 seconds keeps the transaction, fine for one user
 function deleteWithUndo(t) {
+  if (t._id === editingId) stopEdit();
   finishPendingDelete();
   transactions = transactions.filter((x) => x !== t);
   renderTransactions();
@@ -174,6 +208,8 @@ $("undo").addEventListener("click", () => {
   loadTransactions();
 });
 
+$("cancel-edit").addEventListener("click", stopEdit);
+
 $("retry").addEventListener("click", loadTransactions);
 
 $("logout").addEventListener("click", async () => {
@@ -181,6 +217,7 @@ $("logout").addEventListener("click", async () => {
   localStorage.removeItem("token");
   transactions = [];
   renderTransactions();
+  stopEdit();
   $("app").hidden = true;
   $("auth").hidden = false;
   showMessage("You are logged out.");
