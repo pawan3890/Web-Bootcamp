@@ -55,6 +55,10 @@
     <section aria-labelledby="list-title">
       <h2 id="list-title">Transactions</h2>
       <p id="list-status" role="status"></p>
+      <p id="undo-bar" role="status" hidden>
+        <span id="undo-text"></span>
+        <button id="undo" type="button">Undo</button>
+      </p>
       <button id="retry" type="button" hidden>Try again</button>
       <table id="transactions" hidden>
         <thead>
@@ -63,6 +67,7 @@
             <th scope="col">Category</th>
             <th scope="col">Description</th>
             <th scope="col">Amount</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody id="transaction-rows"></tbody>

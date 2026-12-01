@@ -25,6 +25,7 @@ const formatMoney = (amount) => "Rs. " + money.format(amount);
 const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 let transactions = [];
+let pendingDelete = null;
 
 function showMessage(text) {
   $("message").textContent = text;
@@ -65,6 +66,15 @@ function renderTransactions() {
     const amount = document.createElement("td");
     amount.textContent = (t.type === "income" ? "+" : "−") + formatMoney(t.amount);
     row.append(amount);
+
+    const actions = document.createElement("td");
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete ${t.category}, ${formatMoney(t.amount)}`);
+    deleteButton.addEventListener("click", () => deleteWithUndo(t));
+    actions.append(deleteButton);
+    row.append(actions);
     return row;
   });
   $("transaction-rows").replaceChildren(...rows);
@@ -132,9 +142,42 @@ $("transaction-form").addEventListener("submit", async (e) => {
   }
 });
 
+// hide the row now, really delete it after 6 seconds unless Undo is pressed
+// shortcut: closing the tab within those 6 seconds keeps the transaction, fine for one user
+function deleteWithUndo(t) {
+  finishPendingDelete();
+  transactions = transactions.filter((x) => x !== t);
+  renderTransactions();
+  $("undo-text").textContent = `Deleted ${t.category}, ${formatMoney(t.amount)}.`;
+  $("undo-bar").hidden = false;
+  pendingDelete = { t, timer: setTimeout(finishPendingDelete, 6000) };
+}
+
+async function finishPendingDelete() {
+  if (!pendingDelete) return;
+  const { t, timer } = pendingDelete;
+  pendingDelete = null;
+  clearTimeout(timer);
+  $("undo-bar").hidden = true;
+  try {
+    await api("/transactions/" + t._id, "DELETE");
+  } catch (err) {
+    showMessage("Could not delete: " + err.message);
+    await loadTransactions();
+  }
+}
+
+$("undo").addEventListener("click", () => {
+  clearTimeout(pendingDelete.timer);
+  pendingDelete = null;
+  $("undo-bar").hidden = true;
+  loadTransactions();
+});
+
 $("retry").addEventListener("click", loadTransactions);
 
-$("logout").addEventListener("click", () => {
+$("logout").addEventListener("click", async () => {
+  await finishPendingDelete();
   localStorage.removeItem("token");
   transactions = [];
   renderTransactions();
