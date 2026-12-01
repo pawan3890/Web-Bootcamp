@@ -23,6 +23,13 @@ function showMessage(text) {
   $("message").textContent = text;
 }
 
+function showApp(user) {
+  $("auth").hidden = true;
+  $("app").hidden = false;
+  $("user-name").textContent = user.name;
+  showMessage("");
+}
+
 $("register-form").addEventListener("submit", async (e) => {
   e.preventDefault(); // stop the page from reloading
   const form = e.target;
@@ -34,3 +41,23 @@ $("register-form").addEventListener("submit", async (e) => {
     showMessage(err.message);
   }
 });
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const data = await api("/auth/login", "POST", Object.fromEntries(new FormData(form)));
+    localStorage.setItem("token", data.token);
+    form.reset();
+    showApp(data.user);
+  } catch (err) {
+    showMessage(err.message);
+  }
+});
+
+// still logged in from last time?
+if (localStorage.getItem("token")) {
+  api("/auth/me")
+    .then(showApp)
+    .catch(() => localStorage.removeItem("token"));
+}
