@@ -40,9 +40,27 @@ function showApp(user) {
   loadTransactions();
 }
 
-function showListStatus(text, failed = false) {
+function showListStatus(text, failed = false, quiet = false) {
   $("list-status").textContent = text;
+  $("list-status").classList.toggle("visually-hidden", quiet); // still read out by screen readers
   $("retry").hidden = !failed;
+}
+
+// three grey rows in the shape of the real ones while the list loads
+function showPlaceholderRows() {
+  const row = () => {
+    const tr = document.createElement("tr");
+    tr.className = "placeholder";
+    tr.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 5; i++) {
+      const cell = document.createElement("td");
+      cell.append(document.createElement("span"));
+      tr.append(cell);
+    }
+    return tr;
+  };
+  $("transaction-rows").replaceChildren(row(), row(), row());
+  $("transactions").hidden = false;
 }
 
 // empty figures show as grey bars until the real numbers arrive
@@ -53,12 +71,14 @@ function clearSummary() {
 }
 
 async function loadTransactions() {
-  showListStatus("Loading your transactions…");
+  showListStatus("Loading your transactions…", false, true);
+  showPlaceholderRows();
   clearSummary();
   try {
     transactions = await api("/transactions");
     renderTransactions();
   } catch (err) {
+    $("transactions").hidden = true;
     showListStatus("Could not load your transactions: " + err.message, true);
     $("figures").hidden = true;
     $("summary-status").textContent = "Could not load your balance.";

@@ -82,6 +82,9 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .num { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .actions, .ledger th:last-child { text-align: right; white-space: nowrap; }
 .actions .btn + .btn { margin-left: var(--space-xs); }
+.placeholder span { display: block; width: 5em; height: 0.8em; border-radius: var(--radius-input); background: var(--color-paper-3); }
+.placeholder td:nth-child(3) span { width: 8em; }
+.placeholder td:last-child span { margin-left: auto; }
 .status { color: var(--color-muted); }
 .status:empty { display: none; }
 .undo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); border-radius: var(--radius-input); background: var(--color-paper-2); }
