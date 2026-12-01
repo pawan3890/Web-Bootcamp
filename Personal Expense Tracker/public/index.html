@@ -10,10 +10,17 @@
   <link href="style.css" rel="stylesheet">
 </head>
 <body>
-  <h1>Expense Tracker</h1>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <h1 class="wordmark">Expense Tracker</h1>
+    </div>
+  </header>
 
-  <section id="auth">
-    <form id="register-form">
+  <main class="container">
+  <p id="message" role="status"></p>
+
+  <section id="auth" class="auth">
+    <form id="register-form" class="sheet">
       <h2>Create an account</h2>
       <label>Name <input name="name" autocomplete="name" required></label>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
@@ -21,18 +28,21 @@
       <button class="btn" type="submit">Create account</button>
     </form>
 
-    <form id="login-form">
+    <form id="login-form" class="sheet">
       <h2>Log in</h2>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
       <button class="btn btn--primary" type="submit">Log in</button>
     </form>
   </section>
-  <section id="app" hidden>
-    <p>Logged in as <strong id="user-name"></strong></p>
-    <button id="logout" class="btn" type="button">Log out</button>
+  <section id="app" class="dashboard" hidden>
+    <div class="account">
+      <p>Logged in as <strong id="user-name"></strong></p>
+      <button id="logout" class="btn" type="button">Log out</button>
+    </div>
 
-    <section aria-labelledby="summary-title">
+    <div class="side">
+    <section class="summary" aria-labelledby="summary-title">
       <h2 id="summary-title">Summary</h2>
       <dl>
         <div><dt>Income</dt><dd id="total-income">Rs. 0.00</dd></div>
@@ -58,8 +68,9 @@
         <button id="cancel-edit" class="btn" type="button" hidden>Cancel</button>
       </div>
     </form>
+    </div>
 
-    <section aria-labelledby="list-title">
+    <section class="ledger sheet" aria-labelledby="list-title">
       <h2 id="list-title">Transactions</h2>
       <p id="list-status" role="status"></p>
       <p id="undo-bar" role="status" hidden>
@@ -81,8 +92,7 @@
       </table>
     </section>
   </section>
-
-  <p id="message" role="status"></p>
+  </main>
 
   <script src="app.js"></script>
 </body>
