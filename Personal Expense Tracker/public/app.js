@@ -38,9 +38,19 @@ function showApp(user) {
   loadTransactions();
 }
 
+function showListStatus(text, failed = false) {
+  $("list-status").textContent = text;
+  $("retry").hidden = !failed;
+}
+
 async function loadTransactions() {
-  transactions = await api("/transactions");
-  renderTransactions();
+  showListStatus("Loading your transactions...");
+  try {
+    transactions = await api("/transactions");
+    renderTransactions();
+  } catch (err) {
+    showListStatus("Could not load your transactions: " + err.message, true);
+  }
 }
 
 function renderTransactions() {
@@ -58,6 +68,8 @@ function renderTransactions() {
     return row;
   });
   $("transaction-rows").replaceChildren(...rows);
+  $("transactions").hidden = transactions.length === 0;
+  showListStatus(transactions.length === 0 ? "No transactions yet. Add your first one to see your balance." : "");
 }
 
 $("register-form").addEventListener("submit", async (e) => {
@@ -84,6 +96,8 @@ $("login-form").addEventListener("submit", async (e) => {
     showMessage(err.message);
   }
 });
+
+$("retry").addEventListener("click", loadTransactions);
 
 $("logout").addEventListener("click", () => {
   localStorage.removeItem("token");
