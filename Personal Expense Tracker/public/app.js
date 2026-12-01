@@ -152,6 +152,7 @@ function renderTransactions() {
     showListStatus(rows.length === 0 ? "No transactions match these filters." : "");
   }
   $("clear-filters").hidden = !(transactions.length > 0 && rows.length === 0);
+  saveFiltersToAddress();
   renderSummary();
 }
 
@@ -282,6 +283,14 @@ for (const radio of document.querySelectorAll('[name="filter-type"]')) {
   });
 }
 
+function saveFiltersToAddress() {
+  const params = new URLSearchParams();
+  if (filters.type) params.set("type", filters.type);
+  if (filters.category) params.set("category", filters.category);
+  const query = params.toString();
+  history.replaceState(null, "", query ? "?" + query : location.pathname);
+}
+
 function clearFilters() {
   filters.type = "";
   filters.category = "";
@@ -317,6 +326,12 @@ $("logout").addEventListener("click", async () => {
 });
 
 setToday();
+
+// read filters from the address, e.g. ?type=expense&category=Food
+const params = new URLSearchParams(location.search);
+if (["income", "expense"].includes(params.get("type"))) filters.type = params.get("type");
+filters.category = params.get("category") ?? "";
+$("filter-" + (filters.type || "all")).checked = true;
 
 function showAuth() {
   $("auth").hidden = false;
