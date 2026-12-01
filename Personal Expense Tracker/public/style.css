@@ -66,6 +66,7 @@ main { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(-
 .figures dd { margin: 0; font-family: var(--font-outlier); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 .figures div:last-child dt { color: var(--color-ink); }
 .figures div:last-child dd { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+.figures dd:empty::before { content: ""; display: inline-block; width: 7em; height: 0.8em; border-radius: var(--radius-input); background: var(--color-paper-3); vertical-align: middle; }
 
 /* the ledger */
 .ledger { display: grid; gap: var(--space-md); min-width: 0; container-type: inline-size; }

@@ -45,13 +45,23 @@ function showListStatus(text, failed = false) {
   $("retry").hidden = !failed;
 }
 
+// empty figures show as grey bars until the real numbers arrive
+function clearSummary() {
+  for (const id of ["total-income", "total-expense", "balance"]) $(id).textContent = "";
+  $("summary-status").textContent = "";
+  $("figures").hidden = false;
+}
+
 async function loadTransactions() {
   showListStatus("Loading your transactions…");
+  clearSummary();
   try {
     transactions = await api("/transactions");
     renderTransactions();
   } catch (err) {
     showListStatus("Could not load your transactions: " + err.message, true);
+    $("figures").hidden = true;
+    $("summary-status").textContent = "Could not load your balance.";
   }
 }
 
