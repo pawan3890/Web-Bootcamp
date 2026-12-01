@@ -13,6 +13,10 @@ async function api(path, method = "GET", body) {
   });
 
   const data = res.status === 204 ? null : await res.json();
+  // the token lasts 1 hour; when the server stops accepting it, go back to the login screen
+  if (res.status === 401 && token) {
+    showLoggedOut("Your session ended. Please log in again.");
+  }
   if (!res.ok) {
     throw new Error(data.message);
   }
@@ -253,8 +257,7 @@ $("cancel-edit").addEventListener("click", stopEdit);
 
 $("retry").addEventListener("click", loadTransactions);
 
-$("logout").addEventListener("click", async () => {
-  await finishPendingDelete();
+function showLoggedOut(message) {
   localStorage.removeItem("token");
   transactions = [];
   renderTransactions();
@@ -262,7 +265,12 @@ $("logout").addEventListener("click", async () => {
   $("app").hidden = true;
   $("account").hidden = true;
   $("auth").hidden = false;
-  showFormMessage($("login-form"), "You are logged out.");
+  showFormMessage($("login-form"), message);
+}
+
+$("logout").addEventListener("click", async () => {
+  await finishPendingDelete();
+  showLoggedOut("You are logged out.");
 });
 
 setToday();
