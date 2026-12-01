@@ -278,7 +278,54 @@ function renderTrend() {
     svg.append(label);
     if (days.length === 1) break;
   }
-  box.replaceChildren(svg);
+  // a guide line, a dot and a small label follow the pointer or the arrow keys
+  const guide = svgEl("line", { y1: pad.top, y2: height - pad.bottom, class: "trend-guide", visibility: "hidden" });
+  const marker = svgEl("circle", { r: 4, class: "trend-dot", visibility: "hidden" });
+  svg.append(guide, marker);
+  const tip = document.createElement("div");
+  tip.className = "trend-tip";
+  tip.hidden = true;
+  let current = days.length - 1;
+
+  const show = (i) => {
+    current = Math.max(0, Math.min(days.length - 1, i));
+    const d = days[current];
+    for (const [k, v] of [["x1", x(current)], ["x2", x(current)]]) guide.setAttribute(k, v);
+    marker.setAttribute("cx", x(current));
+    marker.setAttribute("cy", y(d.balance));
+    guide.setAttribute("visibility", "visible");
+    marker.setAttribute("visibility", "visible");
+    const amount = document.createElement("strong");
+    amount.textContent = (d.balance < 0 ? "−" : "") + formatMoney(Math.abs(d.balance));
+    tip.replaceChildren(amount, " " + formatDate(new Date(d.ms).toISOString()));
+    tip.hidden = false;
+    tip.style.left = Math.min(Math.max(x(current), pad.left), width - pad.right) + "px";
+    $("trend-readout").textContent = tip.textContent;
+  };
+  const hide = () => {
+    guide.setAttribute("visibility", "hidden");
+    marker.setAttribute("visibility", "hidden");
+    tip.hidden = true;
+  };
+
+  svg.setAttribute("tabindex", "0");
+  svg.addEventListener("pointermove", (e) => {
+    const plot = width - pad.left - pad.right;
+    const px = e.clientX - svg.getBoundingClientRect().left - pad.left;
+    show(days.length === 1 ? 0 : Math.round((px / plot) * (days.length - 1)));
+  });
+  svg.addEventListener("pointerleave", () => document.activeElement === svg ? show(current) : hide());
+  svg.addEventListener("focus", () => show(current));
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", (e) => {
+    const moves = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: days.length - 1 };
+    if (e.key in moves) {
+      e.preventDefault();
+      show(moves[e.key]);
+    }
+  });
+
+  box.replaceChildren(svg, tip);
 }
 
 // redraw at the new width when the window or the column changes size
