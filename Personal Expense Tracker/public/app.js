@@ -31,7 +31,7 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "
 let transactions = [];
 let pendingDelete = null;
 let editingId = null;
-const filters = { type: "", category: "" };
+const filters = { type: "", category: "", month: "" };
 
 function showFormMessage(form, text, isError = false) {
   const line = form.querySelector(".form-message");
@@ -94,6 +94,19 @@ async function loadTransactions() {
   }
 }
 
+// "2026-11" from a saved date, in UTC like the dates on screen
+const monthOf = (t) => t.date.slice(0, 7);
+const formatMonth = (month) => new Date(month + "-01T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const inChosenMonth = (t) => !filters.month || monthOf(t) === filters.month;
+
+// the months you have transactions in, newest first
+function updateMonthOptions() {
+  const months = [...new Set(transactions.map(monthOf))].sort().reverse();
+  if (!months.includes(filters.month)) filters.month = "";
+  $("filter-month").replaceChildren(new Option("All time", ""), ...months.map((m) => new Option(formatMonth(m), m)));
+  $("filter-month").value = filters.month;
+}
+
 // the list shows only what matches the filters; the summary always counts everything
 function visibleTransactions() {
   return transactions.filter((t) => (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
@@ -109,6 +122,7 @@ function updateCategoryOptions() {
 }
 
 function renderTransactions() {
+  updateMonthOptions();
   updateCategoryOptions();
   const rows = visibleTransactions().map((t) => {
     const row = document.createElement("tr");
@@ -157,7 +171,7 @@ function renderTransactions() {
 }
 
 function renderSummary() {
-  const total = (type) => transactions.filter((t) => t.type === type).reduce((sum, t) => sum + t.amount, 0);
+  const total = (type) => transactions.filter((t) => inChosenMonth(t) && t.type === type).reduce((sum, t) => sum + t.amount, 0);
   const income = total("income");
   const expense = total("expense");
   const balance = income - expense;
@@ -294,11 +308,17 @@ function saveFiltersToAddress() {
 function clearFilters() {
   filters.type = "";
   filters.category = "";
+  filters.month = "";
   $("filter-all").checked = true;
   renderTransactions();
 }
 
 $("clear-filters").addEventListener("click", clearFilters);
+
+$("filter-month").addEventListener("change", (e) => {
+  filters.month = e.target.value;
+  renderTransactions();
+});
 
 $("filter-category").addEventListener("change", (e) => {
   filters.category = e.target.value;
