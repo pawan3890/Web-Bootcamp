@@ -99,7 +99,17 @@ function visibleTransactions() {
   return transactions.filter((t) => (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
 }
 
+// the category list is built from the categories you have used
+function updateCategoryOptions() {
+  const categories = [...new Set(transactions.map((t) => t.category))].sort((a, b) => a.localeCompare(b));
+  if (!categories.includes(filters.category)) filters.category = "";
+  const options = categories.map((c) => new Option(c, c));
+  $("filter-category").replaceChildren(new Option("All categories", ""), ...options);
+  $("filter-category").value = filters.category;
+}
+
 function renderTransactions() {
+  updateCategoryOptions();
   const rows = visibleTransactions().map((t) => {
     const row = document.createElement("tr");
     if (t._id === editingId) row.setAttribute("aria-current", "true");
@@ -139,7 +149,7 @@ function renderTransactions() {
   if (transactions.length === 0) {
     showListStatus("No transactions yet. Add your first one to see your balance.");
   } else {
-    showListStatus(rows.length === 0 ? "No transactions match this filter." : "");
+    showListStatus(rows.length === 0 ? "No transactions match these filters." : "");
   }
   renderSummary();
 }
@@ -270,6 +280,11 @@ for (const radio of document.querySelectorAll('[name="filter-type"]')) {
     renderTransactions();
   });
 }
+
+$("filter-category").addEventListener("change", (e) => {
+  filters.category = e.target.value;
+  renderTransactions();
+});
 
 $("cancel-edit").addEventListener("click", stopEdit);
 
