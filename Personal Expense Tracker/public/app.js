@@ -55,6 +55,13 @@ $("login-form").addEventListener("submit", async (e) => {
   }
 });
 
+$("logout").addEventListener("click", () => {
+  localStorage.removeItem("token");
+  $("app").hidden = true;
+  $("auth").hidden = false;
+  showMessage("You are logged out.");
+});
+
 // still logged in from last time?
 if (localStorage.getItem("token")) {
   api("/auth/me")
