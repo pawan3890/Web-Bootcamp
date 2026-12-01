@@ -107,9 +107,9 @@ function updateMonthOptions() {
   $("filter-month").value = filters.month;
 }
 
-// the list shows only what matches the filters; the summary always counts everything
+// the list shows only what matches the filters; the summary follows only the month
 function visibleTransactions() {
-  return transactions.filter((t) => (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
+  return transactions.filter((t) => inChosenMonth(t) && (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
 }
 
 // the category list is built from the categories you have used
