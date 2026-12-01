@@ -19,6 +19,13 @@ async function api(path, method = "GET", body) {
   return data;
 }
 
+const money = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatMoney = (amount) => "Rs. " + money.format(amount);
+// dates are saved as midnight UTC, so show them in UTC too
+const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+let transactions = [];
+
 function showMessage(text) {
   $("message").textContent = text;
 }
@@ -28,6 +35,29 @@ function showApp(user) {
   $("app").hidden = false;
   $("user-name").textContent = user.name;
   showMessage("");
+  loadTransactions();
+}
+
+async function loadTransactions() {
+  transactions = await api("/transactions");
+  renderTransactions();
+}
+
+function renderTransactions() {
+  const rows = transactions.map((t) => {
+    const row = document.createElement("tr");
+    // textContent, never innerHTML, so typed text can't run as code
+    for (const text of [formatDate(t.date), t.category, t.description ?? ""]) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      row.append(cell);
+    }
+    const amount = document.createElement("td");
+    amount.textContent = (t.type === "income" ? "+" : "−") + formatMoney(t.amount);
+    row.append(amount);
+    return row;
+  });
+  $("transaction-rows").replaceChildren(...rows);
 }
 
 $("register-form").addEventListener("submit", async (e) => {
@@ -57,6 +87,8 @@ $("login-form").addEventListener("submit", async (e) => {
 
 $("logout").addEventListener("click", () => {
   localStorage.removeItem("token");
+  transactions = [];
+  renderTransactions();
   $("app").hidden = true;
   $("auth").hidden = false;
   showMessage("You are logged out.");
