@@ -31,6 +31,7 @@ const formatDate = (date) => new Date(date).toLocaleDateString("en-GB", { day: "
 let transactions = [];
 let pendingDelete = null;
 let editingId = null;
+const filters = { type: "", category: "" };
 
 function showFormMessage(form, text, isError = false) {
   const line = form.querySelector(".form-message");
@@ -93,8 +94,13 @@ async function loadTransactions() {
   }
 }
 
+// the list shows only what matches the filters; the summary always counts everything
+function visibleTransactions() {
+  return transactions.filter((t) => (!filters.type || t.type === filters.type) && (!filters.category || t.category === filters.category));
+}
+
 function renderTransactions() {
-  const rows = transactions.map((t) => {
+  const rows = visibleTransactions().map((t) => {
     const row = document.createElement("tr");
     if (t._id === editingId) row.setAttribute("aria-current", "true");
     // textContent, never innerHTML, so typed text can't run as code
@@ -128,8 +134,13 @@ function renderTransactions() {
     return row;
   });
   $("transaction-rows").replaceChildren(...rows);
-  $("transactions").hidden = transactions.length === 0;
-  showListStatus(transactions.length === 0 ? "No transactions yet. Add your first one to see your balance." : "");
+  $("transactions").hidden = rows.length === 0;
+  $("filters").hidden = transactions.length === 0;
+  if (transactions.length === 0) {
+    showListStatus("No transactions yet. Add your first one to see your balance.");
+  } else {
+    showListStatus(rows.length === 0 ? "No transactions match this filter." : "");
+  }
   renderSummary();
 }
 
@@ -253,6 +264,13 @@ $("undo").addEventListener("click", () => {
   loadTransactions();
 });
 
+for (const radio of document.querySelectorAll('[name="filter-type"]')) {
+  radio.addEventListener("change", () => {
+    filters.type = radio.value;
+    renderTransactions();
+  });
+}
+
 $("cancel-edit").addEventListener("click", stopEdit);
 
 $("retry").addEventListener("click", loadTransactions);
@@ -260,6 +278,8 @@ $("retry").addEventListener("click", loadTransactions);
 function showLoggedOut(message) {
   localStorage.removeItem("token");
   transactions = [];
+  filters.type = "";
+  $("filter-all").checked = true;
   renderTransactions();
   stopEdit();
   $("app").hidden = true;

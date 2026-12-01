@@ -55,6 +55,14 @@
 
     <section class="ledger sheet" aria-labelledby="list-title">
       <h2 id="list-title">Transactions</h2>
+      <div id="filters" class="filters">
+        <fieldset class="seg">
+          <legend class="visually-hidden">Show</legend>
+          <input type="radio" name="filter-type" id="filter-all" value="" checked><label for="filter-all">All</label>
+          <input type="radio" name="filter-type" id="filter-income" value="income"><label for="filter-income">Income</label>
+          <input type="radio" name="filter-type" id="filter-expense" value="expense"><label for="filter-expense">Expense</label>
+        </fieldset>
+      </div>
       <p id="list-status" class="status" role="status"></p>
       <p id="undo-bar" class="undo" role="status" hidden>
         <span id="undo-text"></span>
