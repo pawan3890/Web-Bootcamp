@@ -70,6 +70,17 @@ function renderTransactions() {
   $("transaction-rows").replaceChildren(...rows);
   $("transactions").hidden = transactions.length === 0;
   showListStatus(transactions.length === 0 ? "No transactions yet. Add your first one to see your balance." : "");
+  renderSummary();
+}
+
+function renderSummary() {
+  const total = (type) => transactions.filter((t) => t.type === type).reduce((sum, t) => sum + t.amount, 0);
+  const income = total("income");
+  const expense = total("expense");
+  const balance = income - expense;
+  $("total-income").textContent = formatMoney(income);
+  $("total-expense").textContent = formatMoney(expense);
+  $("balance").textContent = (balance < 0 ? "−" : "") + formatMoney(Math.abs(balance));
 }
 
 $("register-form").addEventListener("submit", async (e) => {
