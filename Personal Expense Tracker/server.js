@@ -1,4 +1,5 @@
 import "dotenv/config";
+import path from "node:path";
 import express from "express";
 import mongoose from "mongoose";
 import authRoutes from "./routes/auth.js";
@@ -6,6 +7,7 @@ import transactionRoutes from "./routes/transactions.js";
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(import.meta.dirname, "public")));
 
 app.get("/", (req, res) => {
   res.send("Expense Tracker server is running");
