@@ -128,6 +128,34 @@ flowchart TD
     filter -- "no server call needed" --> draw
 ```
 
+### How the data is saved
+
+```mermaid
+erDiagram
+    USER ||--o{ TRANSACTION : "owns"
+    USER {
+        ObjectId _id PK
+        String name
+        String email "unique, saved in lowercase"
+        String passwordHash "bcrypt hash, not the real password"
+        Date createdAt
+        Date updatedAt
+    }
+    TRANSACTION {
+        ObjectId _id PK
+        ObjectId user FK "the User who owns it"
+        String type "income or expense"
+        Number amount "at least 0.01"
+        String category
+        Date date
+        String description "optional"
+        Date createdAt
+        Date updatedAt
+    }
+```
+
+One user has many transactions. Each transaction keeps the `_id` of its owner in `user`, and that is what every query filters on.
+
 ## Built with
 
 | Part | What I used |
