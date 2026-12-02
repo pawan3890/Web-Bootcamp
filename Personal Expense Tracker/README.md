@@ -55,6 +55,79 @@ flowchart TB
 4. The routes use the Mongoose models to read and write the `users` and `transactions` collections in MongoDB Atlas.
 5. The server answers with JSON, and `app.js` draws the table, the summary and the charts from it.
 
+### Register and log in
+
+```mermaid
+sequenceDiagram
+    actor user as User
+    participant app as Browser (app.js)
+    participant auth as Server (routes/auth.js)
+    participant db as MongoDB (users)
+
+    user->>app: name, email and password
+    app->>auth: POST /api/auth/register
+    auth->>auth: check the data, then bcrypt.hash(password, 10)
+    auth->>db: save name, email and passwordHash
+    auth-->>app: 201 account created
+
+    user->>app: email and password
+    app->>auth: POST /api/auth/login
+    auth->>db: find the user by email
+    auth->>auth: bcrypt.compare(password, passwordHash)
+    alt wrong email or password
+        auth-->>app: 401 Wrong email or password
+    else correct
+        auth-->>app: 200 token (JWT, lasts 1 hour) and the user
+        app->>app: keep the token in localStorage and show the dashboard
+    end
+```
+
+The real password is never saved, only its hash. The answer for a wrong email and a wrong password is the same, so nobody can find out which emails have an account.
+
+### Adding a transaction (every protected request works like this)
+
+```mermaid
+sequenceDiagram
+    participant app as Browser (app.js)
+    participant guard as middleware/auth.js
+    participant tx as routes/transactions.js
+    participant db as MongoDB (transactions)
+
+    app->>guard: POST /api/transactions with Authorization: Bearer token
+    alt no token, or the token has expired
+        guard-->>app: 401, the app shows the login screen again
+    else the token is valid
+        guard->>tx: req.userId = the user id inside the token
+        tx->>tx: checkTransaction(type, amount, category, date)
+        alt the data is wrong
+            tx-->>app: 400 with the reason
+        else the data is fine
+            tx->>db: Transaction.create with user = req.userId
+            tx-->>app: 201 the saved transaction
+            app->>app: load the list again, redraw the summary and charts
+        end
+    end
+```
+
+Listing, updating and deleting search with both the transaction id **and** `user: req.userId`. If someone asks for another user's transaction, nothing is found and the answer is 404.
+
+### What happens when the page opens
+
+```mermaid
+flowchart TD
+    open["Open localhost:3000<br/>in the browser"] --> saved{"Is a token saved<br/>in localStorage?"}
+    saved -- no --> forms["Show the log in and<br/>create account forms"]
+    saved -- yes --> me["GET /api/auth/me<br/>with the token"]
+    me -- "401" --> forms
+    forms -- "log in works" --> load
+    me -- "200" --> load["GET /api/transactions"]
+    load --> draw["Draw the summary, Money over time chart,<br/>spending bars and the table"]
+    draw --> use["Add, edit or delete"]
+    use -- "saved on the server" --> load
+    draw --> filter["Pick a month, filter or search"]
+    filter -- "no server call needed" --> draw
+```
+
 ## Built with
 
 | Part | What I used |
