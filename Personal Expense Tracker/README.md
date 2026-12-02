@@ -2,6 +2,8 @@
 
 A small web app where you record your income and expenses and see how much money you have left. I built it as my first Node.js project in the ICES Web Bootcamp.
 
+**Frontend:** HTML, CSS and plain JavaScript. **Backend:** Node.js and Express. **Database:** MongoDB Atlas with Mongoose. **Login:** bcrypt and JSON Web Tokens.
+
 ## Features
 
 - Create an account and log in. Passwords are hashed with bcrypt before they are saved.
@@ -13,6 +15,45 @@ A small web app where you record your income and expenses and see how much money
 - The month, filters and search stay in the page address, so a refresh or a bookmark keeps them.
 - Every user sees only their own transactions. A login lasts one hour, then you log in again.
 - Works on a phone and on a laptop.
+
+## How it works
+
+### The big picture
+
+```mermaid
+flowchart TB
+    subgraph browser["Browser"]
+        page["index.html + style.css<br/>forms, table, charts"]
+        appjs["app.js<br/>fetch() and the login token"]
+    end
+
+    subgraph server["Node.js + Express: server.js"]
+        static["express.static<br/>sends the files in public/"]
+        authRoutes["routes/auth.js<br/>register, login, me"]
+        guard["middleware/auth.js<br/>checks the login token"]
+        txRoutes["routes/transactions.js<br/>list, add, update, delete"]
+        models["models/<br/>User and Transaction (Mongoose)"]
+    end
+
+    subgraph atlas["MongoDB Atlas"]
+        db[("expense_tracker<br/>users, transactions")]
+    end
+
+    page --> appjs
+    appjs -- "GET /" --> static
+    appjs -- "/api/auth (JSON)" --> authRoutes
+    appjs -- "/api/transactions (JSON + token)" --> guard
+    guard --> txRoutes
+    authRoutes --> models
+    txRoutes --> models
+    models --> db
+```
+
+1. Express sends the browser the page, `app.js` and the styles from `public/`.
+2. After that, `app.js` talks to the server only with `fetch()` and JSON, on addresses that start with `/api`.
+3. Register and log in are open to everyone. Every transaction address goes through `middleware/auth.js` first.
+4. The routes use the Mongoose models to read and write the `users` and `transactions` collections in MongoDB Atlas.
+5. The server answers with JSON, and `app.js` draws the table, the summary and the charts from it.
 
 ## Built with
 
