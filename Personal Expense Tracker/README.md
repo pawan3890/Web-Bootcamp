@@ -156,6 +156,18 @@ erDiagram
 
 One user has many transactions. Each transaction keeps the `_id` of its owner in `user`, and that is what every query filters on.
 
+## How the app keeps data safe
+
+| Rule | How it is done |
+| --- | --- |
+| Never save a plain password | `bcrypt.hash` with cost 10 on register, `bcrypt.compare` on login |
+| Stay logged in safely | A JWT signed with `JWT_SECRET`, valid for 1 hour, checked by `middleware/auth.js` |
+| Users see only their own data | Every transaction query includes `user: req.userId` |
+| Check incoming data | The routes check the required fields, and the Mongoose schemas check again before saving |
+| Clear errors | Every error comes back as JSON `{ "message": "..." }` with the right status code |
+| Keep secrets out of the code | The connection string and `JWT_SECRET` live in `.env`, which Git ignores |
+| No code from user text | The page shows typed text with `textContent`, so it can never run as HTML |
+
 ## Built with
 
 | Part | What I used |
@@ -192,21 +204,27 @@ One user has many transactions. Each transaction keeps the `_id` of its owner in
    `npm run dev` restarts by itself when you save a file. `npm start` runs it without that.
 5. Open http://localhost:3000, create an account and log in.
 
-### If MongoDB does not connect
+### If something does not work
 
-- **"IP isn't whitelisted"**: in Atlas, open **Network Access** and click **Add Current IP Address**. A home IP can change, so you may need to do this again.
+- **"IP isn't whitelisted"**: in Atlas, open **Network Access** and click **Add Current IP Address**. A new Wi-Fi network means a new IP, so you may need to do this again.
 - **`querySrv ECONNREFUSED`**: Node could not look up the `mongodb+srv://` address on your network. In the Atlas **Connect** window, turn on **Legacy URI String** and use that `mongodb://` string instead.
+- **"Failed to fetch"** on the page: the server is not running or is restarting. Wait until the terminal shows `Connected to MongoDB`, then try again.
+- **`EADDRINUSE` (port 3000 is already in use)**: another copy of the server is still running. Stop it with **Ctrl + C** in its terminal.
 
 ## Project structure
 
 ```
-server.js             starts Express, connects to MongoDB, handles errors
-models/               User and Transaction schemas (Mongoose)
-routes/auth.js        register, login, who am I
+server.js               starts Express, connects to MongoDB, handles errors
+models/User.js          a user: name, email, passwordHash
+models/Transaction.js   a transaction and the user who owns it
+routes/auth.js          register, login, who am I
 routes/transactions.js  list, add, update and delete transactions
-middleware/auth.js    checks the login token on protected routes
-public/               the frontend: index.html, app.js, styles
-postman/              Postman collection with tests for every endpoint
+middleware/auth.js      checks the login token on protected routes
+public/index.html       the page: login forms and the dashboard
+public/app.js           talks to the API and draws the page
+public/*.css            the styles
+postman/                Postman collection with tests for every endpoint
+.env.example            the settings the app needs, without real values
 ```
 
 ## API
